@@ -1,1 +1,1 @@
-# kumite.
+# kumite
