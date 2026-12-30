@@ -958,12 +958,12 @@ function pintarGrafica(
 
   if (!datos.length) {
     svg.innerHTML = '';
-    svg.style.display = 'none';
+    svg.toggleAttribute('hidden', true);
     vacio.hidden = false;
     return;
   }
 
-  svg.style.display = 'block';
+  svg.toggleAttribute('hidden', false);
   vacio.hidden = true;
 
   const ancho = 500;
