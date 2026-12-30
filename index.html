@@ -4,229 +4,850 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reacción Kumite</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d0f14;color:#f2f2f2;font-family:system-ui,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:4px solid;border-image:linear-gradient(90deg,#d62b2b 50%,#1f5fd6 50%) 1}
-h1{font-size:20px;margin:0;letter-spacing:2px}
-main{max-width:900px;margin:auto;padding:16px}
-.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-button,input{max-width:100%;font:inherit;border-radius:8px;border:1px solid #3a3f4b;background:#1a1e27;color:#fff;padding:10px 14px}
-button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
-#iniciar{background:#d62b2b;border:0;font-weight:700}
-#marcador{border-radius:16px;background:#1a1e27;text-align:center;padding:28px 10px}
-#estado{font-size:clamp(24px,5vw,40px);font-weight:700;text-transform:uppercase}
-#tiempo{font-size:clamp(80px,22vw,190px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-.ataca{background:#d62b2b!important}.amague{background:#1f5fd6!important}.guardia{background:#3a3120!important}
-.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.dato,section{background:#1a1e27;border-radius:12px;padding:14px}
-.dato b{display:block;font-size:32px}
-section{margin-bottom:12px;overflow-x:auto}
-h2{font-size:15px;margin:0 0 10px;color:#aab}
-svg{width:100%;height:180px}
-table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:1px solid #2c313c}
+
+:root{
+  color-scheme:dark;
+  --bg:#101216;
+  --panel:#1a1e25;
+  --line:#333944;
+  --ink:#f3f0e8;
+  --muted:#b0b5bf;
+  --red:#cf3639;
+  --blue:#3674dc;
+  --gold:#d7b477;
+}
+
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 85% 0%,#29252a 0%,transparent 38%),var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh;
+}
+
+header{
+  border-bottom:3px solid transparent;
+  border-image:linear-gradient(90deg,var(--red) 0 49%,var(--gold) 49% 51%,var(--blue) 51%) 1;
+  background:#14171c;
+}
+
+.cabecera{
+  max-width:980px;
+  margin:auto;
+  padding:22px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.marca{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.emblema{
+  width:48px;
+  height:48px;
+  flex:none;
+  color:var(--gold);
+}
+
+h1{
+  font-size:clamp(20px,4vw,32px);
+  line-height:1.1;
+  margin:0;
+  letter-spacing:.09em;
+  font-weight:850;
+}
+
+.subtitulo,.eyebrow{
+  color:var(--gold);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.19em;
+  font-weight:700;
+}
+
+#conexion{
+  border:1px solid var(--line);
+  border-radius:30px;
+  padding:8px 13px;
+  color:var(--muted);
+  font-size:13px;
+  background:#20242c;
+}
+
+main{
+  max-width:980px;
+  margin:auto;
+  padding:22px 20px 40px;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px;
+}
+
+.fila{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.fila:last-child{margin-bottom:0}
+
+button,input{
+  max-width:100%;
+  font:inherit;
+  border-radius:9px;
+  border:1px solid #454c58;
+  background:#252a33;
+  color:var(--ink);
+  padding:10px 14px;
+}
+
+button{
+  cursor:pointer;
+  font-weight:650;
+  transition:background .15s,border-color .15s;
+}
+
+button:hover:not(:disabled){
+  background:#343b47;
+  border-color:var(--gold);
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:default;
+}
+
+button:focus-visible,input:focus-visible{
+  outline:2px solid var(--gold);
+  outline-offset:3px;
+}
+
+label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+  font-size:14px;
+}
+
 input[type=number]{width:6.5em}
+
+#nombre{
+  flex:1;
+  min-width:150px;
+}
+
+#iniciar{
+  background:var(--red);
+  border:1px solid #e65858;
+  color:white;
+  font-weight:750;
+}
+
+#iniciar:hover:not(:disabled){background:#b52b30}
+
+small{
+  color:var(--muted);
+  line-height:1.5;
+}
+
+#marcador{
+  position:relative;
+  overflow:hidden;
+  border:1px solid #414651;
+  border-radius:18px;
+  background:repeating-linear-gradient(135deg,#20252d 0 1px,transparent 1px 14px),#1b2028;
+  text-align:center;
+  padding:30px 12px 24px;
+  box-shadow:0 8px 28px #0003;
+}
+
+#marcador::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:4px;
+  background:linear-gradient(90deg,var(--red) 0 49%,var(--gold) 49% 51%,var(--blue) 51%);
+}
+
+#estado{
+  font-size:clamp(20px,4vw,38px);
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  overflow-wrap:anywhere;
+}
+
+#tiempo{
+  font-size:clamp(70px,17vw,160px);
+  font-weight:900;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.055em;
+}
+
+#cuenta{
+  font-size:14px;
+  color:var(--muted);
+  letter-spacing:.06em;
+}
+
+.ataca{background:var(--red)!important}
+.amague{background:#2458b5!important}
+.guardia{background:#403623!important}
+
+.datos{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:14px 0 18px;
+}
+
+.dato,section{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+}
+
+.dato{
+  color:var(--muted);
+  font-size:13px;
+  border-top:2px solid var(--gold);
+}
+
+.dato b{
+  display:block;
+  font-size:clamp(23px,5vw,38px);
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+
+section{
+  margin-bottom:14px;
+  overflow-x:auto;
+}
+
+h2{
+  font-size:16px;
+  margin:0 0 12px;
+  color:var(--ink);
+  font-weight:750;
+  letter-spacing:.025em;
+}
+
+svg:not(.emblema){
+  display:block;
+  width:100%;
+  height:180px;
+  background:#15191f;
+  border-radius:9px;
+}
+
+#progreso{height:200px}
+#progreso:empty{display:none}
+
+#ficha{
+  color:var(--muted);
+  margin-bottom:10px;
+  font-size:14px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+td,th{
+  padding:10px 8px;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+}
+
+th{
+  color:var(--gold);
+  font-size:12px;
+}
+
+tbody tr:hover{background:#252a33}
+
+@media(max-width:520px){
+  main{padding:14px 10px}
+  .cabecera{padding:16px 12px}
+  .panel,section,.dato{padding:12px}
+  .datos{gap:6px}
+  .emblema{width:36px;height:36px}
+  label{flex-wrap:wrap}
+  td,th{padding:8px 5px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
 </style>
 </head>
+
 <body>
-<header><h1>REACCIÓN KUMITE</h1><span id="conexion">Sin conectar</span></header>
+
+<header>
+  <div class="cabecera">
+    <div class="marca">
+      <svg class="emblema" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="15" fill="#cf3639"/>
+        <path d="M9 34 L24 25 L39 34" fill="none" stroke="#f3f0e8" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+
+      <div>
+        <div class="subtitulo">Entrenamiento de karate</div>
+        <h1>REACCIÓN KUMITE</h1>
+      </div>
+    </div>
+
+    <span id="conexion">Sin conectar</span>
+  </div>
+</header>
+
 <main>
-  <div class="fila">
-    <button id="conectar">Conectar Dispositivo</button>
-    <button id="demo">Modo demo</button>
-    <input id="nombre" list="atletas" placeholder="Nombre del atleta" autocomplete="off">
-    <datalist id="atletas"></datalist>
+  <div class="panel">
+
+    <div class="fila">
+      <button id="conectar">Conectar Dispositivo</button>
+      <button id="demo">Modo demo</button>
+
+      <input
+        id="nombre"
+        list="atletas"
+        placeholder="Nombre del atleta"
+        autocomplete="off"
+      >
+
+      <datalist id="atletas"></datalist>
+    </div>
+
+    <div class="fila">
+      <label>
+        Intentos
+        <input type="number" id="intentos" value="10" min="5" max="50">
+      </label>
+
+      <label>
+        Amagues %
+        <input type="number" id="pct" value="0" min="0" max="70" step="10">
+      </label>
+
+      <label>
+        Tiempo límite (ms)
+        <input type="number" id="limite" value="1500" min="300" max="3000" step="100">
+      </label>
+    </div>
+
+    <div class="fila">
+      <small>
+        Los amagues requieren el LED en el pin 9.
+        Para comparar tu progreso, usa siempre los mismos ajustes.
+      </small>
+    </div>
+
+    <div class="fila">
+      <button id="iniciar" disabled>Iniciar serie</button>
+      <button id="parar" disabled>Detener</button>
+    </div>
+
   </div>
-  <div class="fila">
-    <label>Intentos <input type="number" id="intentos" value="10" min="5" max="50"></label>
-    <label>Amagues % <input type="number" id="pct" value="0" min="0" max="70" step="10"></label>
-    <label>Tiempo límite (ms) <input type="number" id="limite" value="1500" min="300" max="3000" step="100"></label>
+
+  <div id="marcador" aria-live="polite">
+    <div id="estado">Conecta el dispositivo</div>
+    <div id="tiempo">---</div>
+    <div id="cuenta">Intento 0 / 10</div>
   </div>
-  <div class="fila"><small>Los amagues requieren el LED en el pin 9. Para comparar tu progreso, usa siempre los mismos ajustes.</small></div>
-  <div class="fila">
-    <button id="iniciar" disabled>Iniciar serie</button>
-    <button id="parar" disabled>Detener</button>
-  </div>
-  <div id="marcador"><div id="estado">Conecta el dispositivo</div><div id="tiempo">---</div><div id="cuenta">Intento 0 / 10</div></div>
+
   <div class="datos">
     <div class="dato">Promedio<b id="prom">-</b></div>
     <div class="dato">Mejor<b id="mejor">-</b></div>
     <div class="dato">Errores<b id="errores">0</b></div>
   </div>
-  <section><h2>Tiempos de la serie (ms)</h2><svg id="grafica" viewBox="0 0 500 180" preserveAspectRatio="none"></svg></section>
+
+  <section>
+    <h2>Tiempos de la serie (ms)</h2>
+    <svg id="grafica" viewBox="0 0 500 180" preserveAspectRatio="none"></svg>
+  </section>
+
   <section>
     <h2 id="tituloFicha">Ficha del atleta</h2>
     <div id="ficha">Escribe o elige un nombre.</div>
     <svg id="progreso" viewBox="0 0 500 200"></svg>
   </section>
+
   <section>
     <h2>Historial</h2>
-    <div class="fila"><button id="csv">Exportar a Excel (CSV)</button></div>
-    <table><thead><tr><th>Fecha</th><th>Atleta</th><th>Promedio</th><th>Mejor</th><th>Errores</th></tr></thead><tbody id="historial"></tbody></table>
+
+    <div class="fila">
+      <button id="csv">Exportar a Excel (CSV)</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Atleta</th>
+          <th>Promedio</th>
+          <th>Mejor</th>
+          <th>Errores</th>
+        </tr>
+      </thead>
+      <tbody id="historial"></tbody>
+    </table>
   </section>
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
+
 let total = 10, pct = 0, limite = 1500;
 let puerto, escritor, demo = false, activa = false, ocupado = false, reloj;
 let tiempos = [], errores = 0, hechos = 0, historial = [];
-try { historial = JSON.parse(localStorage.getItem('kumite')) || []; } catch (e) {}
 
-function estado(texto, clase = '') { $('estado').textContent = texto; $('marcador').className = clase; }
+try {
+  historial = JSON.parse(localStorage.getItem('kumite')) || [];
+} catch (e) {}
+
+function estado(texto, clase = '') {
+  $('estado').textContent = texto;
+  $('marcador').className = clase;
+}
+
 function botones() {
   const listo = !!escritor || demo;
+
   $('iniciar').disabled = !listo || activa || ocupado;
   $('parar').disabled = !activa;
-  for (const id of ['nombre', 'intentos', 'pct', 'limite']) $(id).disabled = activa;
+
+  for (const id of ['nombre', 'intentos', 'pct', 'limite']) {
+    $(id).disabled = activa;
+  }
 }
-const promedio = () => tiempos.length ? Math.round(tiempos.reduce((a, b) => a + b, 0) / tiempos.length) : null;
+
+const promedio = () => tiempos.length
+  ? Math.round(tiempos.reduce((a, b) => a + b, 0) / tiempos.length)
+  : null;
 
 function pintar() {
   $('prom').textContent = promedio() ?? '-';
   $('mejor').textContent = tiempos.length ? Math.min(...tiempos) : '-';
   $('errores').textContent = errores;
   $('cuenta').textContent = `Intento ${hechos} / ${total}`;
+
   const max = Math.max(...tiempos, 1);
-  $('grafica').setAttribute('viewBox', `0 0 ${Math.max(10, tiempos.length) * 50} 180`);
+
+  $('grafica').setAttribute(
+    'viewBox',
+    `0 0 ${Math.max(10, tiempos.length) * 50} 180`
+  );
+
   $('grafica').innerHTML = tiempos.map((t, i) => {
     const h = t / max * 150;
+
     return `<rect x="${i * 50 + 8}" y="${170 - h}" width="34" height="${h}" fill="${i % 2 ? '#1f5fd6' : '#d62b2b'}"/><text x="${i * 50 + 25}" y="${165 - h}" fill="#fff" font-size="12" text-anchor="middle">${t}</text>`;
   }).join('');
 }
+
 function pintarHistorial() {
-  $('historial').replaceChildren(...historial.slice().reverse().map(r => {
-    const tr = document.createElement('tr');
-    for (const v of [r.fecha, r.nombre, r.prom ?? '-', r.mejor ?? '-', r.errores]) tr.insertCell().textContent = v;
-    return tr;
-  }));
+  $('historial').replaceChildren(
+    ...historial.slice().reverse().map(r => {
+      const tr = document.createElement('tr');
+
+      for (const v of [r.fecha, r.nombre, r.prom ?? '-', r.mejor ?? '-', r.errores]) {
+        tr.insertCell().textContent = v;
+      }
+
+      return tr;
+    })
+  );
 }
 
 async function pedir() {
   if (!activa) return;
-  ocupado = true; botones();
-  estado('Retira el puño'); $('tiempo').textContent = '---';
+
+  ocupado = true;
+  botones();
+
+  estado('Retira el puño');
+  $('tiempo').textContent = '---';
+
   if (demo) return simular();
+
   clearTimeout(reloj);
-  reloj = setTimeout(() => fallo('El Arduino no responde. ¿Subiste el código nuevo?'), 15000);
-  try { await escritor.write(new TextEncoder().encode(`G,${pct},${limite}\n`)); }
-  catch (e) { fallo('Se perdió la conexión'); }
+
+  reloj = setTimeout(
+    () => fallo('El Arduino no responde. ¿Subiste el código nuevo?'),
+    15000
+  );
+
+  try {
+    await escritor.write(
+      new TextEncoder().encode(`G,${pct},${limite}\n`)
+    );
+  } catch (e) {
+    fallo('Se perdió la conexión');
+  }
 }
-function fallo(msg) { clearTimeout(reloj); activa = ocupado = false; estado(msg); botones(); }
+
+function fallo(msg) {
+  clearTimeout(reloj);
+  activa = ocupado = false;
+  estado(msg);
+  botones();
+}
 
 function recibir(linea) {
   if (linea === 'LISTO') return;
+
   if (linea === 'GUARDIA') return activa && estado('En guardia', 'guardia');
   if (linea === 'ATACA') return activa && estado('¡Ataca!', 'ataca');
   if (linea === 'AMAGUE') return activa && estado('Amague', 'amague');
+
   if (!ocupado) return;
-  if (linea === 'ERR') return fallo('El sensor detecta algo. Despéjalo y ajusta el tornillo');
+
+  if (linea === 'ERR') {
+    return fallo('El sensor detecta algo. Despéjalo y ajusta el tornillo');
+  }
+
   const [tipo, ms] = linea.split(',');
-  const textos = { OK: '¡Bien!', FALSO: 'Salida en falso', LENTO: 'Muy lento', CAYO: 'Caíste en el amague', CONTROL: 'Buen control' };
-  if (!textos[tipo] || (tipo === 'OK' && !Number.isFinite(Number(ms)))) return;
-  clearTimeout(reloj); ocupado = false;
+
+  const textos = {
+    OK: '¡Bien!',
+    FALSO: 'Salida en falso',
+    LENTO: 'Muy lento',
+    CAYO: 'Caíste en el amague',
+    CONTROL: 'Buen control'
+  };
+
+  if (!textos[tipo] || (tipo === 'OK' && !Number.isFinite(Number(ms)))) {
+    return;
+  }
+
+  clearTimeout(reloj);
+  ocupado = false;
+
   if (!activa) return botones();
+
   hechos++;
-  if (tipo === 'OK') { tiempos.push(Number(ms)); $('tiempo').textContent = ms; }
-  if (['FALSO', 'LENTO', 'CAYO'].includes(tipo)) errores++;
-  estado(textos[tipo]); pintar();
-  if (hechos >= total) terminar(); else setTimeout(pedir, 2000);
+
+  if (tipo === 'OK') {
+    tiempos.push(Number(ms));
+    $('tiempo').textContent = ms;
+  }
+
+  if (['FALSO', 'LENTO', 'CAYO'].includes(tipo)) {
+    errores++;
+  }
+
+  estado(textos[tipo]);
+  pintar();
+
+  if (hechos >= total) {
+    terminar();
+  } else {
+    setTimeout(pedir, 2000);
+  }
+
   botones();
 }
+
 function terminar() {
   activa = false;
   estado('Serie terminada');
+
   if (demo) return;
-  historial.push({ fecha: new Date().toLocaleString('es-CO'), nombre: $('nombre').value.trim() || 'Sin nombre',
-    prom: promedio(), mejor: tiempos.length ? Math.min(...tiempos) : null, errores,
-    ts: Date.now(), aciertos: tiempos.length, intentos: total, pct, limite });
-  try { localStorage.setItem('kumite', JSON.stringify(historial)); } catch (e) {}
-  pintarHistorial(); pintarFicha();
+
+  historial.push({
+    fecha: new Date().toLocaleString('es-CO'),
+    nombre: $('nombre').value.trim() || 'Sin nombre',
+    prom: promedio(),
+    mejor: tiempos.length ? Math.min(...tiempos) : null,
+    errores,
+    ts: Date.now(),
+    aciertos: tiempos.length,
+    intentos: total,
+    pct,
+    limite
+  });
+
+  try {
+    localStorage.setItem('kumite', JSON.stringify(historial));
+  } catch (e) {}
+
+  pintarHistorial();
+  pintarFicha();
 }
+
 function simular() {
   setTimeout(() => recibir('GUARDIA'), 300);
+
   setTimeout(() => {
     const amague = Math.random() * 100 < pct;
+
     recibir(amague ? 'AMAGUE' : 'ATACA');
-    setTimeout(() => recibir(amague ? 'CONTROL' : 'OK,' + Math.round(250 + Math.random() * 300)), 500);
+
+    setTimeout(() => {
+      recibir(
+        amague
+          ? 'CONTROL'
+          : 'OK,' + Math.round(250 + Math.random() * 300)
+      );
+    }, 500);
   }, 1500);
 }
 
 $('conectar').onclick = async () => {
-  if (!('serial' in navigator)) return estado('Abre esta página en Chrome o Edge del computador');
+  if (!('serial' in navigator)) {
+    return estado('Abre esta página en Chrome o Edge del computador');
+  }
+
   try {
     puerto = await navigator.serial.requestPort();
     await puerto.open({ baudRate: 9600 });
-  } catch (e) { return estado('No se pudo conectar. Cierra el Serial Monitor y el IDE'); }
-  demo = false; activa = ocupado = false;
+  } catch (e) {
+    return estado('No se pudo conectar. Cierra el Serial Monitor y el IDE');
+  }
+
+  demo = false;
+  activa = ocupado = false;
+
   $('conectar').disabled = $('demo').disabled = true;
+
   estado('Conectando...');
   leer();
+
   // El Arduino se reinicia al abrir el puerto
-  setTimeout(() => { escritor = puerto.writable.getWriter(); $('conexion').textContent = 'Arduino conectado'; estado('Listo'); botones(); }, 2000);
+  setTimeout(() => {
+    escritor = puerto.writable.getWriter();
+    $('conexion').textContent = 'Arduino conectado';
+    estado('Listo');
+    botones();
+  }, 2000);
 };
+
 async function leer() {
-  const lector = puerto.readable.getReader(), deco = new TextDecoder();
+  const lector = puerto.readable.getReader();
+  const deco = new TextDecoder();
+
   let resto = '';
+
   try {
     while (true) {
       const { value, done } = await lector.read();
+
       if (done) break;
-      const lineas = (resto + deco.decode(value, { stream: true })).split('\n');
+
+      const lineas = (
+        resto + deco.decode(value, { stream: true })
+      ).split('\n');
+
       resto = lineas.pop();
       lineas.forEach(l => recibir(l.trim()));
     }
   } catch (e) {}
-  escritor = null; $('conexion').textContent = 'Desconectado';
+
+  escritor = null;
+  $('conexion').textContent = 'Desconectado';
   $('conectar').disabled = $('demo').disabled = false;
+
   fallo('Arduino desconectado. Recarga la página');
 }
-$('demo').onclick = () => { demo = true; $('conexion').textContent = 'Modo demo (no se guarda)'; estado('Listo'); botones(); };
+
+$('demo').onclick = () => {
+  demo = true;
+  $('conexion').textContent = 'Modo demo (no se guarda)';
+  estado('Listo');
+  botones();
+};
+
 function ajuste(id) {
-  const c = $(id), v = Math.round(Number(c.value)) || Number(c.defaultValue);
-  return c.value = Math.min(Number(c.max), Math.max(Number(c.min), v));
+  const c = $(id);
+  const v = Math.round(Number(c.value)) || Number(c.defaultValue);
+
+  return c.value = Math.min(
+    Number(c.max),
+    Math.max(Number(c.min), v)
+  );
 }
+
 const clave = n => String(n).trim().toLowerCase();
+
 function semana(r) {
   let d = r.ts ? new Date(r.ts) : null;
-  if (!d) { const m = String(r.fecha).match(/(\d+)\/(\d+)\/(\d{4})/); if (!m) return null; d = new Date(m[3], m[2] - 1, m[1]); }
+
+  if (!d) {
+    const m = String(r.fecha).match(/(\d+)\/(\d+)\/(\d{4})/);
+
+    if (!m) return null;
+
+    d = new Date(m[3], m[2] - 1, m[1]);
+  }
+
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - (d.getDay() + 6) % 7); // lunes
+
   return d.getTime();
 }
+
 function pintarFicha() {
-  const nombres = new Map(historial.map(r => [clave(r.nombre), r.nombre]));
-  $('atletas').replaceChildren(...[...nombres.values()].map(n => new Option(n, n)));
-  const suyas = historial.filter(r => clave(r.nombre) === clave($('nombre').value));
-  $('tituloFicha').textContent = suyas.length ? 'Ficha de ' + suyas[0].nombre : 'Ficha del atleta';
+  const nombres = new Map(
+    historial.map(r => [clave(r.nombre), r.nombre])
+  );
+
+  $('atletas').replaceChildren(
+    ...[...nombres.values()].map(n => new Option(n, n))
+  );
+
+  const suyas = historial.filter(
+    r => clave(r.nombre) === clave($('nombre').value)
+  );
+
+  $('tituloFicha').textContent = suyas.length
+    ? 'Ficha de ' + suyas[0].nombre
+    : 'Ficha del atleta';
+
   $('progreso').innerHTML = '';
-  if (!suyas.length) { $('ficha').textContent = clave($('nombre').value) ? 'Aún no tiene series guardadas.' : 'Escribe o elige un nombre.'; return; }
+
+  if (!suyas.length) {
+    $('ficha').textContent = clave($('nombre').value)
+      ? 'Aún no tiene series guardadas.'
+      : 'Escribe o elige un nombre.';
+
+    return;
+  }
+
   const marcas = suyas.map(r => r.mejor).filter(v => v != null);
-  $('ficha').textContent = `Series: ${suyas.length} · Mejor marca: ${marcas.length ? Math.min(...marcas) + ' ms' : '-'} · Promedio por semana (menos es mejor):`;
+
+  $('ficha').textContent =
+    `Series: ${suyas.length} · Mejor marca: ${marcas.length ? Math.min(...marcas) + ' ms' : '-'} · Promedio por semana (menos es mejor):`;
+
   const semanas = new Map();
+
   for (const r of suyas) {
     const k = semana(r);
+
     if (k == null || r.prom == null) continue;
-    const s = semanas.get(k) || { suma: 0, n: 0 }, peso = r.aciertos || 1;
-    s.suma += r.prom * peso; s.n += peso; semanas.set(k, s);
+
+    const s = semanas.get(k) || { suma: 0, n: 0 };
+    const peso = r.aciertos || 1;
+
+    s.suma += r.prom * peso;
+    s.n += peso;
+
+    semanas.set(k, s);
   }
-  const datos = [...semanas].sort((a, b) => a[0] - b[0]).slice(-10).map(([k, s]) => [new Date(k), Math.round(s.suma / s.n)]);
+
+  const datos = [...semanas]
+    .sort((a, b) => a[0] - b[0])
+    .slice(-10)
+    .map(([k, s]) => [new Date(k), Math.round(s.suma / s.n)]);
+
   const max = Math.max(...datos.map(d => d[1]), 1);
+
   $('progreso').innerHTML = datos.map(([d, v], i) => {
-    const h = v / max * 140, x = i * 50 + 8;
+    const h = v / max * 140;
+    const x = i * 50 + 8;
+
     return `<rect x="${x}" y="${170 - h}" width="34" height="${h}" fill="#1f5fd6"/><text x="${x + 17}" y="${164 - h}" fill="#fff" font-size="12" text-anchor="middle">${v}</text><text x="${x + 17}" y="190" fill="#aab" font-size="11" text-anchor="middle">${d.getDate()}/${d.getMonth() + 1}</text>`;
   }).join('');
 }
+
 $('nombre').oninput = pintarFicha;
-$('iniciar').onclick = () => { total = ajuste('intentos'); pct = ajuste('pct'); limite = ajuste('limite'); tiempos = []; errores = hechos = 0; activa = true; pintar(); pedir(); };
-$('parar').onclick = () => { activa = false; if (demo) ocupado = false; estado('Serie detenida'); botones(); };
-$('csv').onclick = () => {
-  const celda = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const filas = [['Fecha', 'Atleta', 'Promedio ms', 'Mejor ms', 'Errores', 'Intentos', 'Amagues %', 'Límite ms'], ...historial.map(r => [r.fecha, r.nombre, r.prom, r.mejor, r.errores, r.intentos, r.pct, r.limite])];
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + filas.map(f => f.map(celda).join(';')).join('\r\n')], { type: 'text/csv' }));
-  a.download = 'reaccion_kumite.csv'; a.click();
+
+$('iniciar').onclick = () => {
+  total = ajuste('intentos');
+  pct = ajuste('pct');
+  limite = ajuste('limite');
+
+  tiempos = [];
+  errores = hechos = 0;
+  activa = true;
+
+  pintar();
+  pedir();
 };
-pintar(); pintarHistorial(); pintarFicha();
+
+$('parar').onclick = () => {
+  activa = false;
+
+  if (demo) ocupado = false;
+
+  estado('Serie detenida');
+  botones();
+};
+
+$('csv').onclick = () => {
+  const celda = v => {
+    let s = String(v ?? '');
+
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+
+  const filas = [
+    [
+      'Fecha',
+      'Atleta',
+      'Promedio ms',
+      'Mejor ms',
+      'Errores',
+      'Intentos',
+      'Amagues %',
+      'Límite ms'
+    ],
+    ...historial.map(r => [
+      r.fecha,
+      r.nombre,
+      r.prom,
+      r.mejor,
+      r.errores,
+      r.intentos,
+      r.pct,
+      r.limite
+    ])
+  ];
+
+  const a = document.createElement('a');
+
+  a.href = URL.createObjectURL(
+    new Blob(
+      ['\ufeff' + filas.map(f => f.map(celda).join(';')).join('\r\n')],
+      { type: 'text/csv' }
+    )
+  );
+
+  a.download = 'reaccion_kumite.csv';
+  a.click();
+};
+
+pintar();
+pintarHistorial();
+pintarFicha();
 </script>
+
 </body>
 </html>
