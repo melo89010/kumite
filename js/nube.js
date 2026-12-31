@@ -27,6 +27,16 @@
       <div class="fila">
         <button type="submit" id="entrar">Iniciar sesión</button>
         <button type="button" id="registrar">Crear cuenta</button>
+        <button type="button" id="olvide">¿Olvidaste tu contraseña?</button>
+      </div>
+    </form>
+    <form id="formNueva" hidden>
+      <div class="campo">
+        <label for="claveNueva">Nueva contraseña (mínimo 6 caracteres)</label>
+        <input type="password" id="claveNueva" autocomplete="new-password" minlength="6" required>
+      </div>
+      <div class="fila">
+        <button type="submit" id="cambiar">Guardar contraseña</button>
       </div>
     </form>
     <div id="cuentaActiva" hidden>
@@ -79,7 +89,10 @@
       email_not_confirmed: 'Falta confirmar el correo. Revisa tu bandeja.',
       over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera un rato.',
       email_address_not_authorized: 'Todavía no se pueden enviar correos a esa dirección.',
-      user_already_exists: 'Ese correo ya tiene cuenta. Inicia sesión.'
+      user_already_exists: 'Ese correo ya tiene cuenta. Inicia sesión.',
+      same_password: 'La contraseña nueva debe ser distinta a la anterior.',
+      weak_password: 'Usa una contraseña más segura.',
+      over_request_rate_limit: 'Demasiados intentos. Espera un momento.'
     };
     return conocidos[error.codigo] || error.message;
   }
@@ -117,8 +130,9 @@
     historial = leer(llave(), []);
     pintarHistorial();
     pintarFicha();
-    $('formCuenta').hidden = !!cuenta;
-    $('cuentaActiva').hidden = !cuenta;
+    $('formNueva').hidden = !recuperacion;
+    $('formCuenta').hidden = !!cuenta || !!recuperacion;
+    $('cuentaActiva').hidden = !cuenta || !!recuperacion;
     $('quien').textContent = cuenta ? 'Sesión: ' + cuenta.correo : '';
     const locales = cuenta ? leer('kumite', []).length : 0;
     $('subirLocales').hidden = !locales;
@@ -261,11 +275,71 @@
       : 'Sesión cerrada.');
   };
 
-  // Al volver desde el correo de confirmación
-  if (location.hash.includes('access_token') || location.hash.includes('error')) {
-    const bien = location.hash.includes('access_token');
+  $('olvide').onclick = async () => {
+    const correo = $('correo');
+    if (!correo.value.trim() || !correo.checkValidity()) {
+      aviso('Escribe tu correo arriba y vuelve a pulsar.');
+      correo.focus();
+      return;
+    }
+    $('olvide').disabled = true;
+    aviso('Un momento...');
+    try {
+      const pagina = encodeURIComponent('https://melo89010.github.io/kumite/');
+      await pedirA('/auth/v1/recover?redirect_to=' + pagina, {
+        method: 'POST',
+        body: JSON.stringify({ email: correo.value.trim() })
+      });
+      aviso('Si ese correo tiene cuenta, recibirás un enlace. Revisa también la carpeta de spam.');
+    } catch (error) {
+      aviso(traducir(error));
+    } finally {
+      $('olvide').disabled = false;
+    }
+  };
+
+  let recuperacion = null; // token que llega en el enlace del correo
+
+  $('formNueva').onsubmit = async e => {
+    e.preventDefault();
+    if (enSerie()) return;
+    $('cambiar').disabled = true;
+    aviso('Un momento...');
+    try {
+      await pedirA('/auth/v1/user', {
+        method: 'PUT',
+        body: JSON.stringify({ password: $('claveNueva').value })
+      }, recuperacion);
+      recuperacion = null;
+      $('claveNueva').value = '';
+      // Se cierra cualquier sesión abierta para entrar con la nueva.
+      cerrarEnEquipo(false);
+      aviso('Contraseña cambiada. Ya puedes iniciar sesión.');
+    } catch (error) {
+      aviso(error.estado === 401 || error.estado === 403
+        ? 'El enlace venció. Pide uno nuevo.'
+        : traducir(error));
+      if (error.estado === 401 || error.estado === 403) {
+        recuperacion = null;
+        mostrar();
+      }
+    } finally {
+      $('cambiar').disabled = false;
+    }
+  };
+
+  // Al volver desde un enlace enviado por correo
+  const enlace = new URLSearchParams(location.hash.slice(1));
+  if (enlace.has('access_token') || enlace.has('error')) {
     history.replaceState(null, '', location.pathname);
-    aviso(bien ? 'Correo confirmado. Ya puedes iniciar sesión.' : 'El enlace venció o no es válido.');
+    if (enlace.has('error')) {
+      aviso('El enlace venció o no es válido.');
+    } else if (enlace.get('type') === 'recovery') {
+      recuperacion = enlace.get('access_token');
+      aviso('Escribe tu contraseña nueva.');
+    } else {
+      aviso('Correo confirmado. Ya puedes iniciar sesión.');
+    }
   }
 
   mostrar();
