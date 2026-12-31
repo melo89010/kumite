@@ -671,6 +671,59 @@ tbody tr:hover {
 }
 
 /* =========================
+   COMPETENCIA AKA / AO
+========================= */
+
+.comp-nombres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+#compAka {
+  border-left: 3px solid var(--red);
+}
+
+#compAo {
+  border-left: 3px solid var(--blue);
+}
+
+#turno {
+  padding: 6px 18px;
+  margin-bottom: 10px;
+
+  border: 1px solid var(--gold);
+  border-radius: 30px;
+
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: white;
+}
+
+#turno.aka {
+  background: var(--red);
+}
+
+#turno.ao {
+  background: var(--blue);
+}
+
+#compResultado {
+  margin-top: 12px;
+
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+#compResultado b {
+  font-size: 20px;
+  color: var(--gold);
+}
+
+/* =========================
    ELEMENTOS OCULTOS
 ========================= */
 
