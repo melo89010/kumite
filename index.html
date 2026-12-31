@@ -1,1937 +1,340 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<link rel="stylesheet" href="css/estilos.css">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reacción Kumite</title>
+  <meta charset="UTF-8">
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-:root {
-  color-scheme: dark;
-  --bg: #101216;
-  --panel: #1a1e25;
-  --panel2: #222730;
-  --line: #343b46;
-  --text: #f5f2eb;
-  --muted: #aeb5c1;
-  --red: #cf3639;
-  --blue: #3674dc;
-  --gold: #d7b477;
-  --green: #42c98b;
-  --yellow: #f2bd50;
-}
+  <meta name="description"
+        content="Plataforma de entrenamiento de reacción para karate.">
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--text);
-  background:
-    radial-gradient(ellipse at 90% 0%, #29242c 0%, transparent 38%),
-    var(--bg);
-}
+  <title>Reacción Kumite</title>
 
-header {
-  background: #15181e;
-  border-bottom: 3px solid transparent;
-  border-image: linear-gradient(
-    90deg,
-    var(--red) 0% 49%,
-    var(--gold) 49% 51%,
-    var(--blue) 51%
-  ) 1;
-}
-
-.cabecera {
-  max-width: 1200px;
-  margin: auto;
-  padding: 22px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.subtitulo {
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-}
-
-h1 {
-  margin: 3px 0 0;
-  font-size: clamp(24px, 4vw, 38px);
-  font-weight: 900;
-  letter-spacing: .07em;
-}
-
-h2 {
-  margin: 0 0 14px;
-  font-size: 17px;
-  font-weight: 750;
-}
-
-h3 {
-  margin: 0 0 10px;
-  font-size: 14px;
-}
-
-#conexion {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 15px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: var(--panel2);
-  color: var(--muted);
-  font-size: 13px;
-}
-
-#conexion::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 9px #cf363955;
-}
-
-#conexion[data-estado="conectado"]::before {
-  background: var(--green);
-  box-shadow: 0 0 10px #42c98b77;
-}
-
-#conexion[data-estado="demo"]::before,
-#conexion[data-estado="conectando"]::before {
-  background: var(--yellow);
-  box-shadow: 0 0 10px #f2bd5055;
-}
-
-main {
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px 18px 40px;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 18px;
-  min-width: 0;
-  margin-bottom: 16px;
-}
-
-.espacio-trabajo {
-  display: grid;
-  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 13px;
-}
-
-label {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-button, input, select {
-  max-width: 100%;
-  font: inherit;
-  color: var(--text);
-  background: var(--panel2);
-  border: 1px solid #48515e;
-  border-radius: 9px;
-  padding: 10px 12px;
-}
-
-input, select {
-  min-width: 0;
-}
-
-button {
-  cursor: pointer;
-  font-weight: 650;
-  font-size: 14px;
-  transition: background .15s, border-color .15s;
-}
-
-button:hover:not(:disabled) {
-  background: #323a46;
-  border-color: var(--gold);
-}
-
-button:disabled {
-  opacity: .42;
-  cursor: default;
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}
-
-#iniciar {
-  background: var(--red);
-  border-color: #e65b5e;
-  color: white;
-}
-
-#iniciar:hover:not(:disabled) {
-  background: #b82d32;
-}
-
-#parar {
-  border-color: #815055;
-}
-
-.acciones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-small, .ayuda {
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.separador {
-  height: 1px;
-  background: var(--line);
-  margin: 16px 0;
-}
-
-.etiqueta {
-  color: var(--gold);
-  text-transform: uppercase;
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: .14em;
-  margin-bottom: 10px;
-}
-
-#marcador {
-  position: relative;
-  overflow: hidden;
-  min-height: 265px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  border-radius: 18px;
-  border: 1px solid #454c57;
-  padding: 30px 15px 22px;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      #242a33 0 1px,
-      transparent 1px 15px
-    ),
-    #1b2028;
-  box-shadow: 0 8px 24px #0003;
-}
-
-#marcador::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--red) 0% 49%,
-    var(--gold) 49% 51%,
-    var(--blue) 51%
-  );
-}
-
-#estado {
-  font-size: clamp(20px, 3.5vw, 36px);
-  text-transform: uppercase;
-  font-weight: 850;
-  letter-spacing: .04em;
-  overflow-wrap: anywhere;
-}
-
-#tiempo {
-  font-size: clamp(70px, 12vw, 150px);
-  line-height: 1.12;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.05em;
-}
-
-#cuenta {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-#marcador.ataca {
-  background: #bd3035;
-  color: white;
-}
-
-#marcador.amague {
-  background: #2458b5;
-  color: white;
-}
-
-#marcador.guardia {
-  background: #403623;
-  color: white;
-}
-
-#marcador.ataca #cuenta,
-#marcador.amague #cuenta,
-#marcador.guardia #cuenta {
-  color: #fff;
-}
-
-#marcador:fullscreen {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-}
-
-#marcador:fullscreen #tiempo {
-  font-size: clamp(100px, 24vw, 360px);
-}
-
-#marcador:fullscreen #estado {
-  font-size: clamp(30px, 6vw, 90px);
-}
-
-.progreso {
-  width: 100%;
-  height: 7px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #303640;
-  margin-top: 12px;
-}
-
-#barra {
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--red), var(--gold));
-  border-radius: inherit;
-}
-
-.barra-herramientas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: 10px 0 14px;
-}
-
-.datos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0;
-}
-
-.dato {
-  min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--gold);
-  border-radius: 12px;
-  padding: 13px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.dato b {
-  display: block;
-  color: var(--text);
-  font-size: clamp(22px, 4vw, 36px);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.dato b small {
-  font-size: 12px;
-  font-weight: 500;
-}
-
-#resumen {
-  border-left: 3px solid var(--green);
-}
-
-.resumen-datos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-  gap: 10px;
-}
-
-.resumen-datos div {
-  padding: 10px;
-  border-radius: 9px;
-  background: var(--panel2);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.resumen-datos b {
-  display: block;
-  font-size: 23px;
-  color: var(--text);
-}
-
-.graficas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.grafico {
-  width: 100%;
-  height: auto;
-  min-height: 150px;
-  display: block;
-  border-radius: 10px;
-  background: #14181e;
-}
-
-.vacio {
-  padding: 22px 12px;
-  color: var(--muted);
-  text-align: center;
-  font-size: 13px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-}
-
-#ficha, #avanceMeta, #recordInfo {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-  margin-bottom: 10px;
-}
-
-#avanceMeta {
-  color: var(--gold);
-}
-
-.tabla-contenedor {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-th, td {
-  padding: 11px 9px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-
-th {
-  color: var(--gold);
-  font-size: 12px;
-}
-
-tbody tr:hover {
-  background: var(--panel2);
-}
-
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 12px 0;
-}
-
-.filtros input {
-  flex: 1 1 130px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-@media (max-width: 800px) {
-  .espacio-trabajo,
-  .graficas {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  main {
-    padding: 12px 10px 30px;
-  }
-
-  .cabecera {
-    padding: 16px 12px;
-  }
-
-  .panel, .dato {
-    padding: 12px;
-  }
-
-  .datos {
-    gap: 6px;
-  }
-
-  #marcador {
-    min-height: 220px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-</style>
+  <link rel="stylesheet" href="css/estilos.css">
 </head>
 
-<script src="js/app.js"></script>
-  
 <body>
 
-<header>
-  <div class="cabecera">
-    <div>
-      <div class="subtitulo">Entrenamiento de karate</div>
-      <h1>REACCIÓN KUMITE</h1>
+  <header>
+    <div class="cabecera">
+      <div>
+        <div class="subtitulo">Entrenamiento de karate</div>
+        <h1>REACCIÓN KUMITE</h1>
+      </div>
+
+      <span id="conexion" data-estado="desconectado">
+        Sin conectar
+      </span>
     </div>
+  </header>
 
-    <span id="conexion" data-estado="desconectado">
-      Sin conectar
-    </span>
-  </div>
-</header>
+  <main>
 
-<main>
+    <div class="espacio-trabajo">
 
-  <div class="espacio-trabajo">
+      <!-- CONFIGURACIÓN -->
+      <section class="panel">
 
-    <section class="panel">
-      <div class="etiqueta">Configuración</div>
-      <h2>Panel de entrenamiento</h2>
+        <div class="etiqueta">Configuración</div>
+        <h2>Panel de entrenamiento</h2>
 
-      <div class="fila">
-        <button id="conectar">Conectar dispositivo</button>
-        <button id="demo">Modo demo</button>
-      </div>
-
-      <div class="separador"></div>
-
-      <div class="campo">
-        <label for="nombre">Nombre del atleta</label>
-        <input
-          id="nombre"
-          list="atletas"
-          placeholder="Escribe un nombre"
-          autocomplete="off"
-        >
-        <datalist id="atletas"></datalist>
-      </div>
-
-      <div id="recordInfo">Récord personal: —</div>
-
-      <div class="campo">
-        <label for="intentos">Número de intentos</label>
-        <input
-          type="number"
-          id="intentos"
-          value="10"
-          min="5"
-          max="50"
-        >
-      </div>
-
-      <div class="campo">
-        <label for="pct">Amagues (%)</label>
-        <input
-          type="number"
-          id="pct"
-          value="0"
-          min="0"
-          max="70"
-          step="10"
-        >
-      </div>
-
-      <div class="campo">
-        <label for="limite">Tiempo límite (ms)</label>
-        <input
-          type="number"
-          id="limite"
-          value="1500"
-          min="300"
-          max="3000"
-          step="100"
-        >
-      </div>
-
-      <small>
-        Los amagues requieren el LED en el pin 9.
-        Usa los mismos ajustes para comparar sesiones.
-      </small>
-
-      <div class="separador"></div>
-
-      <div class="campo">
-        <label for="meta">Meta personal (ms)</label>
-        <input
-          type="number"
-          id="meta"
-          placeholder="Ej. 350"
-          min="1"
-          max="3000"
-        >
-      </div>
-
-      <div class="fila">
-        <button id="guardarAjustes">
-          Guardar ajustes
-        </button>
-        <button id="cargarAjustes">
-          Cargar ajustes
-        </button>
-      </div>
-
-      <div id="mensajeAjustes" class="ayuda" role="status"></div>
-
-      <div class="acciones">
-        <button id="iniciar" disabled>Iniciar serie</button>
-        <button id="parar" disabled>Detener</button>
-      </div>
-    </section>
-
-    <div>
-
-      <div id="marcador">
-        <div id="estado" aria-live="polite">
-          Conecta el dispositivo
+        <div class="fila">
+          <button id="conectar">Conectar dispositivo</button>
+          <button id="demo">Modo demo</button>
         </div>
 
-        <div id="tiempo">---</div>
-        <div id="cuenta">Intento 0 / 10</div>
-      </div>
+        <div class="separador"></div>
 
-      <div class="barra-herramientas">
-        <button id="pantallaCompleta">
-          Pantalla completa
-        </button>
-      </div>
+        <div class="campo">
+          <label for="nombre">Nombre del atleta</label>
 
-      <div class="progreso">
-        <div id="barra"></div>
-      </div>
+          <input
+            id="nombre"
+            list="atletas"
+            placeholder="Escribe un nombre"
+            autocomplete="off"
+          >
 
-      <div class="datos">
-        <div class="dato">
-          Promedio
-          <b id="prom">—</b>
+          <datalist id="atletas"></datalist>
         </div>
 
-        <div class="dato">
-          Mejor tiempo
-          <b id="mejor">—</b>
+        <div id="recordInfo">Récord personal: —</div>
+
+        <div class="campo">
+          <label for="intentos">Número de intentos</label>
+
+          <input
+            type="number"
+            id="intentos"
+            value="10"
+            min="5"
+            max="50"
+          >
         </div>
 
-        <div class="dato">
-          Errores
-          <b id="errores">0</b>
-        </div>
-      </div>
+        <div class="campo">
+          <label for="pct">Amagues (%)</label>
 
-      <div id="resumen" class="panel" hidden>
-        <div class="etiqueta">Resultado</div>
-        <h2 id="tituloResumen">Resumen de serie</h2>
-
-        <div class="resumen-datos">
-          <div>
-            Precisión
-            <b id="precision">—</b>
-          </div>
-
-          <div>
-            Consistencia
-            <b id="consistencia">—</b>
-          </div>
-
-          <div>
-            Aciertos
-            <b id="aciertos">0</b>
-          </div>
+          <input
+            type="number"
+            id="pct"
+            value="0"
+            min="0"
+            max="70"
+            step="10"
+          >
         </div>
 
-        <p id="avanceMeta"></p>
+        <div class="campo">
+          <label for="limite">Tiempo límite (ms)</label>
+
+          <input
+            type="number"
+            id="limite"
+            value="1500"
+            min="300"
+            max="3000"
+            step="100"
+          >
+        </div>
 
         <small>
-          La consistencia se muestra como la desviación
-          estándar de los tiempos válidos. Un valor menor
-          indica tiempos más similares.
+          Los amagues requieren el LED en el pin 9.
+          Usa los mismos ajustes para comparar sesiones.
         </small>
+
+        <div class="separador"></div>
+
+        <div class="campo">
+          <label for="meta">Meta personal (ms)</label>
+
+          <input
+            type="number"
+            id="meta"
+            placeholder="Ej. 350"
+            min="1"
+            max="3000"
+          >
+        </div>
+
+        <div class="fila">
+          <button id="guardarAjustes">Guardar ajustes</button>
+          <button id="cargarAjustes">Cargar ajustes</button>
+        </div>
+
+        <div
+          id="mensajeAjustes"
+          class="ayuda"
+          role="status"
+        ></div>
+
+        <div class="acciones">
+          <button id="iniciar" disabled>Iniciar serie</button>
+          <button id="parar" disabled>Detener</button>
+        </div>
+
+      </section>
+
+      <!-- MARCADOR -->
+      <div>
+
+        <div id="marcador">
+
+          <div id="estado" aria-live="polite">
+            Conecta el dispositivo
+          </div>
+
+          <div id="tiempo">---</div>
+
+          <div id="cuenta">Intento 0 / 10</div>
+
+        </div>
+
+        <div class="barra-herramientas">
+          <button id="pantallaCompleta">
+            Pantalla completa
+          </button>
+        </div>
+
+        <div class="progreso">
+          <div id="barra"></div>
+        </div>
+
+        <div class="datos">
+
+          <div class="dato">
+            Promedio
+            <b id="prom">—</b>
+          </div>
+
+          <div class="dato">
+            Mejor tiempo
+            <b id="mejor">—</b>
+          </div>
+
+          <div class="dato">
+            Errores
+            <b id="errores">0</b>
+          </div>
+
+        </div>
+
+        <!-- RESUMEN -->
+        <div id="resumen" class="panel" hidden>
+
+          <div class="etiqueta">Resultado</div>
+
+          <h2 id="tituloResumen">Resumen de serie</h2>
+
+          <div class="resumen-datos">
+
+            <div>
+              Precisión
+              <b id="precision">—</b>
+            </div>
+
+            <div>
+              Consistencia
+              <b id="consistencia">—</b>
+            </div>
+
+            <div>
+              Aciertos
+              <b id="aciertos">0</b>
+            </div>
+
+          </div>
+
+          <p id="avanceMeta"></p>
+
+          <small>
+            La consistencia se muestra como la desviación
+            estándar de los tiempos válidos.
+            Un valor menor indica tiempos más similares.
+          </small>
+
+        </div>
+
       </div>
 
     </div>
-  </div>
 
-  <div class="graficas">
+    <!-- GRÁFICAS -->
+    <div class="graficas">
 
+      <section class="panel">
+
+        <div class="etiqueta">Serie actual</div>
+        <h2>Tiempos de reacción</h2>
+
+        <div id="vacioSerie" class="vacio">
+          Los tiempos aparecerán al iniciar una serie.
+        </div>
+
+        <svg
+          id="grafica"
+          class="grafico"
+          viewBox="0 0 500 220"
+          role="img"
+          aria-label="Tiempos de la serie en milisegundos"
+          hidden
+        ></svg>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="etiqueta">Atleta</div>
+        <h2 id="tituloFicha">Progreso semanal</h2>
+
+        <div id="ficha">
+          Escribe o elige un nombre.
+        </div>
+
+        <div id="vacioProgreso" class="vacio">
+          Aún no hay datos para mostrar.
+        </div>
+
+        <svg
+          id="progreso"
+          class="grafico"
+          viewBox="0 0 500 220"
+          role="img"
+          aria-label="Evolución semanal del atleta"
+          hidden
+        ></svg>
+
+      </section>
+
+    </div>
+
+    <!-- HISTORIAL -->
     <section class="panel">
-      <div class="etiqueta">Serie actual</div>
-      <h2>Tiempos de reacción</h2>
 
-      <div id="vacioSerie" class="vacio">
-        Los tiempos aparecerán al iniciar una serie.
+      <div class="etiqueta">Registro</div>
+      <h2>Historial de sesiones</h2>
+
+      <div class="filtros">
+
+        <input
+          id="filtroNombre"
+          placeholder="Buscar atleta"
+          aria-label="Buscar atleta"
+        >
+
+        <input
+          type="date"
+          id="desde"
+          aria-label="Fecha desde"
+        >
+
+        <input
+          type="date"
+          id="hasta"
+          aria-label="Fecha hasta"
+        >
+
+        <button id="limpiarFiltros">
+          Limpiar filtros
+        </button>
+
+        <button id="csv">
+          Exportar CSV
+        </button>
+
       </div>
 
-      <svg
-        id="grafica"
-        class="grafico"
-        viewBox="0 0 500 220"
-        role="img"
-        aria-label="Tiempos de la serie en milisegundos"
-        hidden
-      ></svg>
+      <div class="tabla-contenedor">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Atleta</th>
+              <th>Promedio</th>
+              <th>Mejor</th>
+              <th>Errores</th>
+              <th>Intentos</th>
+            </tr>
+          </thead>
+
+          <tbody id="historial"></tbody>
+
+        </table>
+
+      </div>
+
+      <div id="vacioHistorial" class="vacio" hidden>
+        No hay sesiones que coincidan.
+      </div>
+
     </section>
 
-    <section class="panel">
-      <div class="etiqueta">Atleta</div>
-      <h2 id="tituloFicha">Progreso semanal</h2>
+  </main>
 
-      <div id="ficha">
-        Escribe o elige un nombre.
-      </div>
-
-      <div id="vacioProgreso" class="vacio">
-        Aún no hay datos para mostrar.
-      </div>
-
-      <svg
-        id="progreso"
-        class="grafico"
-        viewBox="0 0 500 220"
-        role="img"
-        aria-label="Evolución semanal del atleta"
-        hidden
-      ></svg>
-    </section>
-
-  </div>
-
-  <section class="panel">
-    <div class="etiqueta">Registro</div>
-    <h2>Historial de sesiones</h2>
-
-    <div class="filtros">
-      <input
-        id="filtroNombre"
-        placeholder="Buscar atleta"
-        aria-label="Buscar atleta"
-      >
-
-      <input
-        type="date"
-        id="desde"
-        aria-label="Fecha desde"
-      >
-
-      <input
-        type="date"
-        id="hasta"
-        aria-label="Fecha hasta"
-      >
-
-      <button id="limpiarFiltros">
-        Limpiar filtros
-      </button>
-
-      <button id="csv">
-        Exportar CSV
-      </button>
-    </div>
-
-    <div class="tabla-contenedor">
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Atleta</th>
-            <th>Promedio</th>
-            <th>Mejor</th>
-            <th>Errores</th>
-            <th>Intentos</th>
-          </tr>
-        </thead>
-
-        <tbody id="historial"></tbody>
-      </table>
-    </div>
-
-    <div id="vacioHistorial" class="vacio" hidden>
-      No hay sesiones que coincidan.
-    </div>
-  </section>
-
-</main>
-
-<script>
-const $ = id => document.getElementById(id);
-
-let total = 10;
-let pct = 0;
-let limite = 1500;
-
-let puerto;
-let escritor;
-
-let demo = false;
-let activa = false;
-let ocupado = false;
-
-let reloj;
-let siguiente;
-let generacion = 0;
-
-let tiempos = [];
-let errores = 0;
-let hechos = 0;
-
-let historial = [];
-let ajustes = {};
-
-try {
-  historial = JSON.parse(
-    localStorage.getItem('kumite')
-  ) || [];
-} catch (e) {}
-
-try {
-  ajustes = JSON.parse(
-    localStorage.getItem('kumite_ajustes')
-  ) || {};
-} catch (e) {}
-
-const clave = n =>
-  String(n || '').trim().toLowerCase();
-
-const promedio = () =>
-  tiempos.length
-    ? Math.round(
-        tiempos.reduce((a, b) => a + b, 0) /
-        tiempos.length
-      )
-    : null;
-
-function estado(texto, clase = '') {
-  $('estado').textContent = texto;
-  $('marcador').className = clase;
-}
-
-function conexion(texto, tipo) {
-  $('conexion').textContent = texto;
-  $('conexion').dataset.estado = tipo;
-}
-
-function botones() {
-  const listo = !!escritor || demo;
-
-  $('iniciar').disabled =
-    !listo || activa || ocupado;
-
-  $('parar').disabled = !activa;
-
-  for (const id of [
-    'nombre',
-    'intentos',
-    'pct',
-    'limite',
-    'meta',
-    'guardarAjustes',
-    'cargarAjustes'
-  ]) {
-    $(id).disabled = activa;
-  }
-
-  $('conectar').disabled = !!escritor || activa;
-  $('demo').disabled = !!escritor || activa || ocupado;
-}
-
-function ajuste(id) {
-  const c = $(id);
-
-  let v = Number(c.value);
-
-  if (c.value === '' || !Number.isFinite(v)) {
-    v = Number(c.defaultValue);
-  }
-
-  v = Math.round(v);
-  v = Math.max(Number(c.min), v);
-  v = Math.min(Number(c.max), v);
-
-  c.value = v;
-  return v;
-}
-
-function guardarHistorial() {
-  try {
-    localStorage.setItem(
-      'kumite',
-      JSON.stringify(historial)
-    );
-  } catch (e) {
-    estado('No se pudo guardar el historial');
-  }
-}
-
-function pintar() {
-  $('prom').textContent =
-    promedio() ?? '—';
-
-  $('mejor').textContent =
-    tiempos.length
-      ? Math.min(...tiempos)
-      : '—';
-
-  $('errores').textContent = errores;
-
-  $('cuenta').textContent =
-    `Intento ${hechos} / ${total}`;
-
-  $('barra').style.width =
-    `${Math.min(100, hechos / total * 100)}%`;
-
-  pintarGrafica(
-    'grafica',
-    'vacioSerie',
-    tiempos.map((t, i) => ({
-      valor: t,
-      etiqueta: String(i + 1)
-    })),
-    true
-  );
-}
-
-function pintarGrafica(
-  id,
-  vacioId,
-  datos,
-  tendencia = false
-) {
-  const svg = $(id);
-  const vacio = $(vacioId);
-
-  if (!datos.length) {
-    svg.innerHTML = '';
-    svg.toggleAttribute('hidden', true);
-    vacio.hidden = false;
-    return;
-  }
-
-  svg.toggleAttribute('hidden', false);
-  vacio.hidden = true;
-
-  const ancho = 500;
-  const alto = 220;
-
-  const izquierda = 38;
-  const derecha = 12;
-  const arriba = 20;
-  const abajo = 35;
-
-  const base = alto - abajo;
-  const altura = base - arriba;
-
-  const max = Math.max(
-    1,
-    ...datos.map(d => d.valor)
-  ) * 1.15;
-
-  const espacio =
-    (ancho - izquierda - derecha) / datos.length;
-
-  const barraAncho = Math.max(
-    2,
-    espacio * 0.62
-  );
-
-  let contenido = '';
-
-  for (let i = 0; i <= 4; i++) {
-    const y = base - altura * i / 4;
-    const valor = Math.round(max * i / 4);
-
-    contenido += `
-      <line
-        x1="${izquierda}"
-        y1="${y}"
-        x2="${ancho - derecha}"
-        y2="${y}"
-        stroke="#303640"
-      />
-      <text
-        x="${izquierda - 5}"
-        y="${y + 4}"
-        text-anchor="end"
-        fill="#aeb5c1"
-        font-size="10"
-      >${valor}</text>
-    `;
-  }
-
-  const puntos = [];
-
-  datos.forEach((d, i) => {
-    const x =
-      izquierda + espacio * i +
-      (espacio - barraAncho) / 2;
-
-    const h =
-      d.valor / max * altura;
-
-    const y = base - h;
-
-    const centro = x + barraAncho / 2;
-
-    puntos.push(`${centro},${y}`);
-
-    const color =
-      id === 'progreso'
-        ? '#3674dc'
-        : i % 2
-          ? '#3674dc'
-          : '#cf3639';
-
-    contenido += `
-      <rect
-        x="${x}"
-        y="${y}"
-        width="${barraAncho}"
-        height="${h}"
-        rx="${Math.min(5, barraAncho / 3)}"
-        fill="${color}"
-      />
-    `;
-
-    if (datos.length <= 20) {
-      contenido += `
-        <text
-          x="${centro}"
-          y="${y - 5}"
-          text-anchor="middle"
-          fill="#f5f2eb"
-          font-size="10"
-        >${d.valor}</text>
-      `;
-    }
-
-    if (
-      datos.length <= 20 ||
-      i % 5 === 0
-    ) {
-      contenido += `
-        <text
-          x="${centro}"
-          y="${base + 17}"
-          text-anchor="middle"
-          fill="#aeb5c1"
-          font-size="10"
-        >${d.etiqueta}</text>
-      `;
-    }
-  });
-
-  if (tendencia && datos.length > 1) {
-    contenido += `
-      <polyline
-        points="${puntos.join(' ')}"
-        fill="none"
-        stroke="#d7b477"
-        stroke-width="2"
-        stroke-linejoin="round"
-        stroke-linecap="round"
-      />
-    `;
-  }
-
-  svg.innerHTML = contenido;
-}
-
-function fechaRegistro(r) {
-  if (r.ts) {
-    const d = new Date(r.ts);
-
-    if (!isNaN(d.getTime())) return d;
-  }
-
-  return null;
-}
-
-function registrosFiltrados() {
-  const nombre = clave(
-    $('filtroNombre').value
-  );
-
-  const desde = $('desde').value;
-  const hasta = $('hasta').value;
-
-  return historial.filter(r => {
-    if (
-      nombre &&
-      !clave(r.nombre).includes(nombre)
-    ) {
-      return false;
-    }
-
-    const d = fechaRegistro(r);
-
-    if ((desde || hasta) && !d) {
-      return false;
-    }
-
-    if (d) {
-      const dia =
-        d.getFullYear() + '-' +
-        String(d.getMonth() + 1).padStart(2, '0') +
-        '-' +
-        String(d.getDate()).padStart(2, '0');
-
-      if (desde && dia < desde) return false;
-      if (hasta && dia > hasta) return false;
-    }
-
-    return true;
-  });
-}
-
-function pintarHistorial() {
-  const registros =
-    registrosFiltrados().slice().reverse();
-
-  $('historial').replaceChildren();
-
-  for (const r of registros) {
-    const tr = document.createElement('tr');
-
-    const valores = [
-      r.fecha,
-      r.nombre,
-      r.prom ?? '—',
-      r.mejor ?? '—',
-      r.errores ?? 0,
-      r.intentos ?? '—'
-    ];
-
-    for (const v of valores) {
-      tr.insertCell().textContent = v;
-    }
-
-    $('historial').appendChild(tr);
-  }
-
-  $('vacioHistorial').hidden =
-    registros.length > 0;
-}
-
-function semana(r) {
-  let d = fechaRegistro(r);
-
-  if (!d) {
-    const m = String(r.fecha).match(
-      /(\d+)\/(\d+)\/(\d{4})/
-    );
-
-    if (!m) return null;
-
-    d = new Date(
-      Number(m[3]),
-      Number(m[2]) - 1,
-      Number(m[1])
-    );
-  }
-
-  d.setHours(0, 0, 0, 0);
-
-  d.setDate(
-    d.getDate() - (d.getDay() + 6) % 7
-  );
-
-  return d.getTime();
-}
-
-function pintarFicha() {
-  const nombres = new Map();
-
-  for (const r of historial) {
-    if (r.nombre) {
-      nombres.set(
-        clave(r.nombre),
-        r.nombre
-      );
-    }
-  }
-
-  $('atletas').replaceChildren(
-    ...[...nombres.values()].map(
-      n => new Option(n, n)
-    )
-  );
-
-  const nombre = clave(
-    $('nombre').value
-  );
-
-  const suyas = historial.filter(
-    r => clave(r.nombre) === nombre
-  );
-
-  const marcas = suyas
-    .map(r => r.mejor)
-    .filter(v =>
-      v != null && Number.isFinite(Number(v))
-    )
-    .map(Number);
-
-  $('recordInfo').textContent =
-    marcas.length
-      ? `Récord personal: ${Math.min(...marcas)} ms`
-      : 'Récord personal: —';
-
-  $('tituloFicha').textContent =
-    nombre && suyas.length
-      ? `Progreso de ${suyas[0].nombre}`
-      : 'Progreso semanal';
-
-  if (!nombre || !suyas.length) {
-    $('ficha').textContent =
-      nombre
-        ? 'Este atleta aún no tiene sesiones guardadas.'
-        : 'Escribe o elige un nombre.';
-
-    pintarGrafica(
-      'progreso',
-      'vacioProgreso',
-      []
-    );
-
-    return;
-  }
-
-  $('ficha').textContent =
-    `Series: ${suyas.length} · Promedio semanal en ms`;
-
-  const semanas = new Map();
-
-  for (const r of suyas) {
-    const k = semana(r);
-
-    if (
-      k == null ||
-      r.prom == null
-    ) {
-      continue;
-    }
-
-    const s = semanas.get(k) || {
-      suma: 0,
-      n: 0
-    };
-
-    const peso = r.aciertos || 1;
-
-    s.suma += Number(r.prom) * peso;
-    s.n += peso;
-
-    semanas.set(k, s);
-  }
-
-  const datos = [...semanas]
-    .sort((a, b) => a[0] - b[0])
-    .slice(-10)
-    .map(([k, s]) => {
-      const d = new Date(k);
-
-      return {
-        valor: Math.round(s.suma / s.n),
-        etiqueta:
-          `${d.getDate()}/${d.getMonth() + 1}`
-      };
-    });
-
-  pintarGrafica(
-    'progreso',
-    'vacioProgreso',
-    datos,
-    true
-  );
-}
-
-function mostrarResumen() {
-  const media = promedio();
-
-  const precision =
-    hechos
-      ? Math.round(
-          (hechos - errores) / hechos * 100
-        )
-      : 0;
-
-  let desviacion = null;
-
-  if (tiempos.length > 1) {
-    const mediaReal =
-      tiempos.reduce((a, b) => a + b, 0) /
-      tiempos.length;
-
-    const varianza =
-      tiempos.reduce(
-        (suma, t) =>
-          suma + Math.pow(t - mediaReal, 2),
-        0
-      ) / tiempos.length;
-
-    desviacion = Math.round(
-      Math.sqrt(varianza)
-    );
-  }
-
-  $('resumen').hidden = false;
-
-  $('tituloResumen').textContent =
-    demo
-      ? 'Resumen de demostración'
-      : 'Resumen de serie';
-
-  $('precision').textContent =
-    `${precision}%`;
-
-  $('consistencia').textContent =
-    desviacion == null
-      ? '—'
-      : `${desviacion} ms`;
-
-  $('aciertos').textContent =
-    `${tiempos.length}/${hechos}`;
-
-  const meta = Number(
-    $('meta').value
-  );
-
-  if (meta > 0 && media != null) {
-    $('avanceMeta').textContent =
-      media <= meta
-        ? `Meta alcanzada. Promedio ${meta - media} ms por debajo del objetivo.`
-        : `Faltan ${media - meta} ms para alcanzar tu meta.`;
-  } else {
-    $('avanceMeta').textContent = '';
-  }
-}
-
-function terminar() {
-  activa = false;
-  ocupado = false;
-
-  clearTimeout(reloj);
-  clearTimeout(siguiente);
-
-  estado('Serie terminada');
-
-  mostrarResumen();
-
-  if (!demo) {
-    historial.push({
-      fecha: new Date().toLocaleString('es-CO'),
-      nombre:
-        $('nombre').value.trim() ||
-        'Sin nombre',
-      prom: promedio(),
-      mejor:
-        tiempos.length
-          ? Math.min(...tiempos)
-          : null,
-      errores,
-      ts: Date.now(),
-      aciertos: tiempos.length,
-      intentos: total,
-      pct,
-      limite
-    });
-
-    guardarHistorial();
-    pintarHistorial();
-    pintarFicha();
-  }
-
-  botones();
-}
-
-function fallo(msg) {
-  clearTimeout(reloj);
-  clearTimeout(siguiente);
-
-  generacion++;
-
-  activa = false;
-  ocupado = false;
-
-  estado(msg);
-  botones();
-}
-
-async function pedir() {
-  if (!activa) return;
-
-  ocupado = true;
-  botones();
-
-  estado('Retira el puño');
-  $('tiempo').textContent = '---';
-
-  if (demo) {
-    simular();
-    return;
-  }
-
-  if (!escritor) {
-    fallo('Arduino desconectado');
-    return;
-  }
-
-  clearTimeout(reloj);
-
-  reloj = setTimeout(() => {
-    fallo(
-      'El Arduino no responde. Revisa la conexión.'
-    );
-  }, 15000);
-
-  try {
-    await escritor.write(
-      new TextEncoder().encode(
-        `G,${pct},${limite}\n`
-      )
-    );
-  } catch (e) {
-    fallo('Se perdió la conexión');
-  }
-}
-
-function recibir(linea) {
-  if (linea === 'LISTO') return;
-
-  if (linea === 'GUARDIA') {
-    if (activa) {
-      estado('En guardia', 'guardia');
-    }
-    return;
-  }
-
-  if (linea === 'ATACA') {
-    if (activa) {
-      estado('¡Ataca!', 'ataca');
-    }
-    return;
-  }
-
-  if (linea === 'AMAGUE') {
-    if (activa) {
-      estado('Amague', 'amague');
-    }
-    return;
-  }
-
-  if (!ocupado) return;
-
-  if (linea === 'ERR') {
-    fallo(
-      'El sensor detecta algo. Despéjalo y ajusta el tornillo'
-    );
-    return;
-  }
-
-  const [tipo, ms] = linea.split(',');
-
-  const textos = {
-    OK: '¡Bien!',
-    FALSO: 'Salida en falso',
-    LENTO: 'Muy lento',
-    CAYO: 'Caíste en el amague',
-    CONTROL: 'Buen control'
-  };
-
-  if (!Object.hasOwn(textos, tipo)) return;
-
-  if (
-    tipo === 'OK' &&
-    !Number.isFinite(Number(ms))
-  ) {
-    return;
-  }
-
-  clearTimeout(reloj);
-  ocupado = false;
-
-  if (!activa) {
-    botones();
-    return;
-  }
-
-  hechos++;
-
-  if (tipo === 'OK') {
-    tiempos.push(Number(ms));
-    $('tiempo').textContent = ms;
-  }
-
-  if (
-    ['FALSO', 'LENTO', 'CAYO'].includes(tipo)
-  ) {
-    errores++;
-  }
-
-  estado(textos[tipo]);
-  pintar();
-
-  if (hechos >= total) {
-    terminar();
-  } else {
-    siguiente = setTimeout(pedir, 2000);
-  }
-
-  botones();
-}
-
-function simular() {
-  const turno = generacion;
-
-  setTimeout(() => {
-    if (
-      activa &&
-      demo &&
-      turno === generacion
-    ) {
-      recibir('GUARDIA');
-    }
-  }, 300);
-
-  setTimeout(() => {
-    if (
-      !activa ||
-      !demo ||
-      turno !== generacion
-    ) {
-      return;
-    }
-
-    const amague =
-      Math.random() * 100 < pct;
-
-    recibir(
-      amague ? 'AMAGUE' : 'ATACA'
-    );
-
-    setTimeout(() => {
-      if (
-        !activa ||
-        !demo ||
-        turno !== generacion
-      ) {
-        return;
-      }
-
-      recibir(
-        amague
-          ? 'CONTROL'
-          : 'OK,' + Math.round(
-              250 + Math.random() * 300
-            )
-      );
-    }, 500);
-
-  }, 1500);
-}
-
-$('conectar').onclick = async () => {
-  if (!('serial' in navigator)) {
-    estado(
-      'Abre esta página en Chrome o Edge del computador'
-    );
-    return;
-  }
-
-  try {
-    conexion(
-      'Conectando...',
-      'conectando'
-    );
-
-    puerto =
-      await navigator.serial.requestPort();
-
-    await puerto.open({
-      baudRate: 9600
-    });
-
-  } catch (e) {
-    conexion(
-      'Sin conectar',
-      'desconectado'
-    );
-
-    estado(
-      'No se pudo conectar. Cierra el Serial Monitor y el IDE'
-    );
-
-    return;
-  }
-
-  demo = false;
-  activa = false;
-  ocupado = false;
-
-  $('conectar').disabled = true;
-  $('demo').disabled = true;
-
-  estado('Conectando...');
-
-  leer();
-
-  setTimeout(() => {
-    if (!puerto?.writable) return;
-
-    try {
-      escritor =
-        puerto.writable.getWriter();
-
-      conexion(
-        'Arduino conectado',
-        'conectado'
-      );
-
-      estado('Listo');
-      botones();
-
-    } catch (e) {
-      estado('No se pudo abrir la comunicación');
-      botones();
-    }
-  }, 2000);
-};
-
-async function leer() {
-  const lector =
-    puerto.readable.getReader();
-
-  const deco =
-    new TextDecoder();
-
-  let resto = '';
-
-  try {
-    while (true) {
-      const { value, done } =
-        await lector.read();
-
-      if (done) break;
-
-      const lineas = (
-        resto +
-        deco.decode(value, {
-          stream: true
-        })
-      ).split('\n');
-
-      resto = lineas.pop();
-
-      lineas.forEach(
-        l => recibir(l.trim())
-      );
-    }
-
-  } catch (e) {}
-
-  escritor = null;
-
-  conexion(
-    'Desconectado',
-    'desconectado'
-  );
-
-  $('conectar').disabled = false;
-  $('demo').disabled = false;
-
-  fallo(
-    'Arduino desconectado. Recarga la página'
-  );
-}
-
-$('demo').onclick = () => {
-  demo = true;
-
-  conexion(
-    'Modo demo',
-    'demo'
-  );
-
-  estado('Listo para demo');
-  botones();
-};
-
-$('iniciar').onclick = () => {
-  clearTimeout(siguiente);
-  clearTimeout(reloj);
-
-  generacion++;
-
-  total = ajuste('intentos');
-  pct = ajuste('pct');
-  limite = ajuste('limite');
-
-  tiempos = [];
-  errores = 0;
-  hechos = 0;
-
-  activa = true;
-
-  $('resumen').hidden = true;
-
-  pintar();
-  pedir();
-};
-
-$('parar').onclick = () => {
-  activa = false;
-  generacion++;
-
-  clearTimeout(siguiente);
-
-  if (demo) {
-    ocupado = false;
-  }
-
-  estado('Serie detenida');
-
-  if (hechos > 0) {
-    mostrarResumen();
-
-    $('tituloResumen').textContent =
-      'Resumen de serie interrumpida';
-  }
-
-  botones();
-};
-
-$('pantallaCompleta').onclick = async () => {
-  try {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else {
-      await $('marcador').requestFullscreen();
-    }
-  } catch (e) {
-    $('mensajeAjustes').textContent =
-      'El navegador no permitió la pantalla completa.';
-  }
-};
-
-document.addEventListener(
-  'fullscreenchange',
-  () => {
-    $('pantallaCompleta').textContent =
-      document.fullscreenElement
-        ? 'Salir de pantalla completa'
-        : 'Pantalla completa';
-  }
-);
-
-$('guardarAjustes').onclick = () => {
-  const nombre =
-    clave($('nombre').value);
-
-  if (!nombre) {
-    $('mensajeAjustes').textContent =
-      'Escribe el nombre del atleta.';
-    return;
-  }
-
-  ajustes[nombre] = {
-    intentos: ajuste('intentos'),
-    pct: ajuste('pct'),
-    limite: ajuste('limite'),
-    meta: $('meta').value
-  };
-
-  try {
-    localStorage.setItem(
-      'kumite_ajustes',
-      JSON.stringify(ajustes)
-    );
-
-    $('mensajeAjustes').textContent =
-      'Ajustes guardados para este atleta.';
-
-  } catch (e) {
-    $('mensajeAjustes').textContent =
-      'No se pudieron guardar los ajustes.';
-  }
-};
-
-$('cargarAjustes').onclick = () => {
-  const nombre =
-    clave($('nombre').value);
-
-  const a = ajustes[nombre];
-
-  if (!nombre || !a) {
-    $('mensajeAjustes').textContent =
-      'No hay ajustes guardados para este atleta.';
-    return;
-  }
-
-  $('intentos').value = a.intentos;
-  $('pct').value = a.pct;
-  $('limite').value = a.limite;
-  $('meta').value = a.meta || '';
-
-  $('mensajeAjustes').textContent =
-    'Ajustes recuperados.';
-};
-
-$('nombre').oninput = () => {
-  pintarFicha();
-
-  $('mensajeAjustes').textContent = '';
-};
-
-for (const id of [
-  'filtroNombre',
-  'desde',
-  'hasta'
-]) {
-  $(id).addEventListener(
-    'input',
-    pintarHistorial
-  );
-}
-
-$('limpiarFiltros').onclick = () => {
-  $('filtroNombre').value = '';
-  $('desde').value = '';
-  $('hasta').value = '';
-
-  pintarHistorial();
-};
-
-$('csv').onclick = () => {
-  const celda = v => {
-    let s = String(v ?? '');
-
-    if (/^[=+\-@]/.test(s)) {
-      s = "'" + s;
-    }
-
-    return '"' +
-      s.replace(/"/g, '""') +
-      '"';
-  };
-
-  const filas = [
-    [
-      'Fecha',
-      'Atleta',
-      'Promedio ms',
-      'Mejor ms',
-      'Errores',
-      'Intentos',
-      'Amagues %',
-      'Límite ms'
-    ],
-
-    ...registrosFiltrados().map(r => [
-      r.fecha,
-      r.nombre,
-      r.prom,
-      r.mejor,
-      r.errores,
-      r.intentos,
-      r.pct,
-      r.limite
-    ])
-  ];
-
-  const contenido =
-    '\ufeff' +
-    filas.map(
-      f => f.map(celda).join(';')
-    ).join('\r\n');
-
-  const blob = new Blob(
-    [contenido],
-    { type: 'text/csv;charset=utf-8' }
-  );
-
-  const url =
-    URL.createObjectURL(blob);
-
-  const a =
-    document.createElement('a');
-
-  a.href = url;
-  a.download = 'reaccion_kumite.csv';
-
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  setTimeout(
-    () => URL.revokeObjectURL(url),
-    1000
-  );
-};
-
-pintar();
-pintarHistorial();
-pintarFicha();
-botones();
-</script>
+  <script src="js/app.js"></script>
 
 </body>
 </html>
