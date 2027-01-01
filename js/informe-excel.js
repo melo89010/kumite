@@ -199,97 +199,171 @@
 
   // ---------- Gráficas ----------
 
-  function lienzo(titulo) {
+  const ANCHO = 880;
+  const ALTO = 270;
+  const IZQ = 62;
+  const DER = 854;
+  const ARRIBA = 74;
+  const BASE = 220;
+
+  function lienzo(titulo, leyenda) {
     const canvas = document.createElement('canvas');
-    canvas.width = 1760;
-    canvas.height = 600;
+    canvas.width = ANCHO * 2;
+    canvas.height = ALTO * 2;
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
     ctx.fillStyle = '#1a1e25';
-    ctx.fillRect(0, 0, 880, 300);
-    ctx.fillStyle = '#f5f2eb';
-    ctx.font = 'bold 18px Arial';
-    ctx.fillText(titulo, 20, 30);
+    ctx.fillRect(0, 0, ANCHO, ALTO);
+    ctx.fillStyle = '#d7b477';
+    ctx.fillRect(0, 0, ANCHO, 4);
+    rotulo(ctx, titulo, 20, 32, '#f5f2eb', 'bold 17px Arial', 'left');
+    rotulo(ctx, leyenda, DER, 32, '#aeb5c1', '12px Arial', 'right');
     return { canvas, ctx };
   }
 
-  function rotulo(ctx, texto, x, y, color = '#f5f2eb') {
+  function rotulo(ctx, texto, x, y, color = '#f5f2eb', fuente = '13px Arial', lado = 'center') {
     ctx.fillStyle = color;
-    ctx.font = '14px Arial';
-    ctx.textAlign = 'center';
+    ctx.font = fuente;
+    ctx.textAlign = lado;
     ctx.fillText(texto, x, y);
   }
 
-  function graficaTiempos(lista, meta) {
-    const { canvas, ctx } = lienzo(meta
-      ? 'Tiempo promedio por serie (ms) · línea dorada = meta'
-      : 'Tiempo promedio por serie (ms)');
+  function linea(ctx, y, color, guiones = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.setLineDash(guiones);
+    ctx.beginPath();
+    ctx.moveTo(IZQ, y);
+    ctx.lineTo(DER, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Con pocas series los puntos quedan agrupados al centro, no en los extremos.
+  function posiciones(cantidad) {
+    const paso = Math.min(180, (DER - IZQ) / cantidad);
+    const inicio = (IZQ + DER) / 2 - paso * cantidad / 2;
+    return { paso, x: i => inicio + paso * (i + 0.5) };
+  }
+
+  // Número de serie y fecha, para distinguir las del mismo día.
+  function pie(ctx, r, i, x, primera) {
+    rotulo(ctx, `Serie ${primera + i}`, x, BASE + 22, '#f5f2eb', 'bold 12px Arial');
+    rotulo(ctx, fechaCorta(r), x, BASE + 38, '#aeb5c1', '11px Arial');
+  }
+
+  function graficaTiempos(lista, meta, primera) {
+    const { canvas, ctx } = lienzo(
+      'Tiempo promedio por serie',
+      meta ? 'Más abajo es más rápido  ·  Línea dorada: meta' : 'Más abajo es más rápido'
+    );
     const valores = lista.map(r => numero(r.prom));
     const todos = [...valores.filter(v => v != null), ...(meta ? [meta] : [])];
-    const max = Math.max(...todos, 1);
-    const min = Math.min(...todos, max);
-    const rango = max - min || 100;
-    const x = i => 40 + 800 / lista.length * (i + 0.5);
-    const y = v => 240 - (v - min) / rango * 170;
 
-    if (meta) {
-      ctx.strokeStyle = '#d7b477';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.moveTo(30, y(meta));
-      ctx.lineTo(850, y(meta));
-      ctx.stroke();
-      ctx.setLineDash([]);
-      rotulo(ctx, `Meta ${meta}`, 820, y(meta) + 18, '#d7b477');
+    // Escala con margen y en cientos, para no exagerar diferencias pequeñas.
+    const min = todos.length ? Math.max(0, Math.floor(Math.min(...todos) / 100) * 100 - 100) : 0;
+    const max = todos.length ? Math.ceil(Math.max(...todos) / 100) * 100 + 100 : 500;
+    const y = v => BASE - (v - min) / (max - min) * (BASE - ARRIBA);
+
+    for (let i = 0; i <= 4; i++) {
+      const v = min + (max - min) * i / 4;
+      linea(ctx, y(v), '#30363f');
+      rotulo(ctx, `${Math.round(v)} ms`, IZQ - 8, y(v) + 4, '#8d95a3', '11px Arial', 'right');
     }
 
-    ctx.strokeStyle = '#5b92ea';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    let abierta = false;
-    valores.forEach((v, i) => {
-      if (v == null) { abierta = false; return; }
-      abierta ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v));
-      abierta = true;
-    });
-    ctx.stroke();
+    if (meta) {
+      linea(ctx, y(meta), '#d7b477', [7, 5]);
+      rotulo(ctx, `Meta ${meta}`, DER, y(meta) - 6, '#d7b477', '11px Arial', 'right');
+    }
 
-    valores.forEach((v, i) => {
-      if (v != null) {
-        ctx.fillStyle = '#5b92ea';
-        ctx.beginPath();
-        ctx.arc(x(i), y(v), 5, 0, Math.PI * 2);
-        ctx.fill();
-        rotulo(ctx, v, x(i), y(v) - 12);
-      }
-      rotulo(ctx, fechaCorta(lista[i]), x(i), 282, '#aeb5c1');
+    const { x } = posiciones(lista.length);
+    const puntos = valores
+      .map((v, i) => v == null ? null : { x: x(i), y: y(v), v })
+      .filter(Boolean);
+
+    if (puntos.length > 1) {
+      const sombra = ctx.createLinearGradient(0, ARRIBA, 0, BASE);
+      sombra.addColorStop(0, 'rgba(54,116,220,0.35)');
+      sombra.addColorStop(1, 'rgba(54,116,220,0)');
+      ctx.fillStyle = sombra;
+      ctx.beginPath();
+      ctx.moveTo(puntos[0].x, BASE);
+      puntos.forEach(q => ctx.lineTo(q.x, q.y));
+      ctx.lineTo(puntos[puntos.length - 1].x, BASE);
+      ctx.fill();
+
+      ctx.strokeStyle = '#5b92ea';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      puntos.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+      ctx.stroke();
+    }
+
+    puntos.forEach(q => {
+      ctx.fillStyle = '#1a1e25';
+      ctx.strokeStyle = '#5b92ea';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      rotulo(ctx, `${q.v} ms`, q.x, q.y - 13, '#f5f2eb', 'bold 13px Arial');
     });
 
+    lista.forEach((r, i) => pie(ctx, r, i, x(i), primera));
     return canvas.toDataURL('image/png');
   }
 
-  function graficaAciertos(lista) {
-    const { canvas, ctx } = lienzo('Respuestas correctas por serie (%)');
-    const espacio = 800 / lista.length;
+  function barra(ctx, x, y, ancho, alto, color) {
+    const radio = Math.min(6, alto);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y + alto);
+    ctx.lineTo(x, y + radio);
+    ctx.quadraticCurveTo(x, y, x + radio, y);
+    ctx.lineTo(x + ancho - radio, y);
+    ctx.quadraticCurveTo(x + ancho, y, x + ancho, y + radio);
+    ctx.lineTo(x + ancho, y + alto);
+    ctx.fill();
+  }
+
+  function graficaAciertos(lista, primera) {
+    const { canvas, ctx } = lienzo(
+      'Respuestas correctas por serie',
+      'Verde: 80% o más  ·  Amarillo: 60 a 79%  ·  Rojo: menos de 60%'
+    );
+    const y = p => BASE - p * (BASE - ARRIBA);
+
+    for (const p of [0, 0.5, 1]) {
+      linea(ctx, y(p), '#30363f');
+      rotulo(ctx, `${p * 100}%`, IZQ - 8, y(p) + 4, '#8d95a3', '11px Arial', 'right');
+    }
+
+    const { x, paso } = posiciones(lista.length);
+    const ancho = Math.min(52, paso * 0.55);
+
     lista.forEach((r, i) => {
       const p = porcentaje([r]);
-      const x = 40 + espacio * (i + 0.5);
+      const izquierda = x(i) - ancho / 2;
+      // Fondo hasta el 100% para comparar de un vistazo.
+      barra(ctx, izquierda, ARRIBA, ancho, BASE - ARRIBA, '#262c35');
       if (p != null) {
-        const alto = p * 180;
-        const ancho = Math.min(60, espacio * 0.6);
-        ctx.fillStyle = p >= 0.8 ? '#42c98b' : p >= 0.6 ? '#f2bd50' : '#cf3639';
-        ctx.fillRect(x - ancho / 2, 255 - alto, ancho, alto);
-        rotulo(ctx, Math.round(p * 100) + '%', x, 247 - alto);
+        if (p > 0) {
+          barra(ctx, izquierda, y(p), ancho, BASE - y(p),
+            p >= 0.8 ? '#42c98b' : p >= 0.6 ? '#f2bd50' : '#cf3639');
+        }
+        rotulo(ctx, `${Math.round(p * 100)}%`, x(i), ARRIBA - 9, '#f5f2eb', 'bold 13px Arial');
       }
-      rotulo(ctx, fechaCorta(r), x, 282, '#aeb5c1');
+      pie(ctx, r, i, x(i), primera);
     });
+
     return canvas.toDataURL('image/png');
   }
 
   function insertar(libro, hoja, imagen, fila) {
     const id = libro.addImage({ base64: imagen, extension: 'png' });
-    hoja.addImage(id, { tl: { col: 0, row: fila }, ext: { width: 880, height: 300 } });
+    hoja.addImage(id, { tl: { col: 0, row: fila }, ext: { width: ANCHO, height: ALTO } });
   }
 
   // ---------- Hojas ----------
@@ -434,8 +508,9 @@
       ]);
 
       const recientes = lista.slice(-10);
-      insertar(libro, hoja, graficaTiempos(recientes, meta), 8);
-      insertar(libro, hoja, graficaAciertos(recientes), 25);
+      const primera = lista.length - recientes.length + 1;
+      insertar(libro, hoja, graficaTiempos(recientes, meta, primera), 8);
+      insertar(libro, hoja, graficaAciertos(recientes, primera), 23);
     }
   }
 
