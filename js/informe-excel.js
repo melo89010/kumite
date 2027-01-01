@@ -6,263 +6,30 @@
 (() => {
   const boton = document.getElementById('csv');
 
-  const colores = {
-    fondo: 'FF1A1E25',
-    rojo: 'FFCF3639',
-    azul: 'FF3674DC',
-    dorado: 'FFD7B477',
-    blanco: 'FFF5F2EB',
-    gris: 'FFE8EBF0'
+  const C = {
+    negro: 'FF101216', panel: 'FF1A1E25', rojo: 'FFCF3639', azul: 'FF3674DC',
+    azulTexto: 'FF2457B0', dorado: 'FFD7B477', blanco: 'FFF5F2EB', puro: 'FFFFFFFF',
+    gris: 'FFE9ECF2', suave: 'FFF1F3F7', texto: 'FF101216', tenue: 'FF4B5563',
+    claro: 'FFAEB5C1', verde: 'FFCDEEDC', amarillo: 'FFFDEAB8', rosado: 'FFF8D0D1'
   };
 
-  function encabezado(fila) {
-    fila.height = 28;
-
-    fila.eachCell(celda => {
-      celda.font = {
-        bold: true,
-        color: { argb: colores.blanco }
-      };
-
-      celda.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: colores.fondo }
-      };
-
-      celda.alignment = {
-        vertical: 'middle',
-        horizontal: 'center'
-      };
-    });
-  }
-
   function numero(valor) {
-    if (valor == null || valor === '') {
-      return null;
-    }
-
+    if (valor == null || valor === '') return null;
     const n = Number(valor);
-
     return Number.isFinite(n) ? n : null;
   }
 
-  // Crea una gráfica como imagen PNG.
-  function crearGrafica(titulo, series, etiquetas, barras = false) {
-    const canvas = document.createElement('canvas');
-
-    canvas.width = 1000;
-    canvas.height = 360;
-
-    const ctx = canvas.getContext('2d');
-
-    const izquierda = 65;
-    const derecha = 970;
-    const arriba = 75;
-    const abajo = 305;
-
-    ctx.fillStyle = '#1a1e25';
-    ctx.fillRect(0, 0, 1000, 360);
-
-    ctx.fillStyle = '#f5f2eb';
-    ctx.font = 'bold 25px Arial';
-    ctx.fillText(titulo, 25, 35);
-
-    let maximo = 1;
-
-    for (const serie of series) {
-      for (const valor of serie.valores) {
-        if (valor != null) {
-          maximo = Math.max(maximo, valor);
-        }
-      }
-    }
-
-    // En los conteos (barras) el eje usa solo números enteros.
-    maximo = barras
-      ? Math.ceil(maximo / 4) * 4
-      : Math.ceil(maximo * 1.15 / 100) * 100;
-
-    const cantidad = etiquetas.length;
-    const espacio = (derecha - izquierda) / cantidad;
-
-    const x = i => izquierda + espacio * (i + 0.5);
-
-    const y = valor =>
-      abajo - valor / maximo * (abajo - arriba);
-
-    // Líneas del eje vertical.
-    ctx.font = '15px Arial';
-    ctx.textAlign = 'right';
-
-    for (let i = 0; i <= 4; i++) {
-      const valor = maximo * i / 4;
-      const posicion = y(valor);
-
-      ctx.strokeStyle = '#414651';
-      ctx.beginPath();
-      ctx.moveTo(izquierda, posicion);
-      ctx.lineTo(derecha, posicion);
-      ctx.stroke();
-
-      ctx.fillStyle = '#b0b5bf';
-      ctx.fillText(
-        String(Math.round(valor * 10) / 10),
-        izquierda - 8,
-        posicion + 5
-      );
-    }
-
-    // Dibujar cada serie.
-    for (const serie of series) {
-      ctx.strokeStyle = serie.color;
-      ctx.fillStyle = serie.color;
-      ctx.lineWidth = 3;
-
-      if (barras) {
-        serie.valores.forEach((valor, i) => {
-          if (valor == null) return;
-
-          const ancho = espacio * 0.58;
-
-          ctx.fillRect(
-            x(i) - ancho / 2,
-            y(valor),
-            ancho,
-            abajo - y(valor)
-          );
-        });
-      } else {
-        ctx.beginPath();
-
-        let anterior = false;
-
-        serie.valores.forEach((valor, i) => {
-          if (valor == null) {
-            anterior = false;
-            return;
-          }
-
-          if (anterior) {
-            ctx.lineTo(x(i), y(valor));
-          } else {
-            ctx.moveTo(x(i), y(valor));
-          }
-
-          anterior = true;
-        });
-
-        ctx.stroke();
-
-        serie.valores.forEach((valor, i) => {
-          if (valor == null) return;
-
-          ctx.beginPath();
-          ctx.arc(x(i), y(valor), 4, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-    }
-
-    // Etiquetas de sesiones.
-    ctx.fillStyle = '#b0b5bf';
-    ctx.textAlign = 'center';
-    ctx.font = '14px Arial';
-
-    const salto = Math.max(1, Math.ceil(cantidad / 15));
-
-    etiquetas.forEach((etiqueta, i) => {
-      if (i % salto === 0) {
-        ctx.fillText(etiqueta, x(i), abajo + 23);
-      }
-    });
-
-    // Leyenda.
-    ctx.textAlign = 'left';
-    ctx.font = '15px Arial';
-
-    let posicion = 25;
-
-    for (const serie of series) {
-      ctx.fillStyle = serie.color;
-      ctx.fillRect(posicion, 48, 12, 12);
-
-      ctx.fillStyle = '#f5f2eb';
-      ctx.fillText(serie.nombre, posicion + 18, 59);
-
-      posicion += ctx.measureText(serie.nombre).width + 45;
-    }
-
-    return canvas.toDataURL('image/png');
-  }
-
-  function insertarGrafica(libro, hoja, imagen, fila) {
-    const id = libro.addImage({ base64: imagen, extension: 'png' });
-
-    hoja.addImage(id, {
-      tl: { col: 0, row: fila },
-      ext: { width: 740, height: 266 }
-    });
-  }
-
-  const borde = { style: 'thin', color: { argb: 'FFC9CED8' } };
-  const bordes = { top: borde, left: borde, bottom: borde, right: borde };
-
-  function relleno(color) {
-    return { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
-  }
-
-  function escribir(hoja, rango, valor, estilo = {}) {
-    if (rango.includes(':')) hoja.mergeCells(rango);
-
-    const celda = hoja.getCell(rango.split(':')[0]);
-    celda.value = valor;
-    celda.font = { name: 'Arial', size: 11, ...estilo.font };
-    celda.alignment = {
-      vertical: 'middle',
-      horizontal: 'center',
-      wrapText: true,
-      ...estilo.alignment
-    };
-
-    if (estilo.fill) celda.fill = relleno(estilo.fill);
-    if (estilo.numFmt) celda.numFmt = estilo.numFmt;
-    if (estilo.border) celda.border = estilo.border;
-  }
-
-  // Horizontal y ajustado al ancho de una página.
-  function paraImprimir(hoja) {
-    hoja.pageSetup = {
-      paperSize: 1,
-      orientation: 'landscape',
-      fitToPage: true,
-      fitToWidth: 1,
-      fitToHeight: 0,
-      horizontalCentered: true,
-      margins: {
-        left: 0.4, right: 0.4, top: 0.5,
-        bottom: 0.5, header: 0.2, footer: 0.2
-      }
-    };
-  }
-
-  function titular(hoja, texto) {
-    escribir(hoja, 'A1:H2', texto, {
-      font: { size: 20, bold: true, color: { argb: colores.blanco } },
-      fill: colores.fondo
-    });
-  }
-
   const dos = n => String(n).padStart(2, '0');
+  const dia = f => `${dos(f.getDate())}/${dos(f.getMonth() + 1)}`;
 
-  function fechaCorta(registro) {
-    const f = fechaRegistro(registro);
+  function fechaCorta(r, conHora = false) {
+    const f = fechaRegistro(r);
     if (!f) return '';
-    return `${dos(f.getDate())}/${dos(f.getMonth() + 1)} ${dos(f.getHours())}:${dos(f.getMinutes())}`;
+    return conHora ? `${dia(f)} ${dos(f.getHours())}:${dos(f.getMinutes())}` : dia(f);
   }
 
-  const tipoSerie = r =>
-    numero(r.pct) > 0 ? 'Con amagues' : 'Sin amagues';
+  const nombreDe = r => r.nombre || 'Sin nombre';
+  const tipoSerie = r => numero(r.pct) > 0 ? 'Con amagues' : 'Sin amagues';
 
   // Respuestas correctas: intentos sin error (incluye amagues bien leídos).
   function correctas(r) {
@@ -274,13 +41,11 @@
   function porcentaje(lista) {
     let bien = 0;
     let total = 0;
-
     for (const r of lista) {
       if (correctas(r) == null) continue;
       bien += correctas(r);
       total += numero(r.intentos);
     }
-
     return total ? bien / total : null;
   }
 
@@ -288,7 +53,6 @@
   function promedioPonderado(lista) {
     let suma = 0;
     let peso = 0;
-
     for (const r of lista) {
       const prom = numero(r.prom);
       if (prom == null) continue;
@@ -296,181 +60,383 @@
       suma += prom * toques;
       peso += toques;
     }
-
     return peso ? Math.round(suma / peso) : null;
   }
 
   function mejorTiempo(lista) {
-    const valores = lista.map(r => numero(r.mejor)).filter(v => v != null);
-    return valores.length ? Math.min(...valores) : null;
+    const v = lista.map(r => numero(r.mejor)).filter(x => x != null);
+    return v.length ? Math.min(...v) : null;
   }
 
-  // Compara la primera mitad de las sesiones con la segunda.
+  // El valor del medio no se deja arrastrar por una serie rara.
+  function mediana(v) {
+    const o = [...v].sort((a, b) => a - b);
+    const m = Math.floor(o.length / 2);
+    return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
+  }
+
   function tendencia(lista) {
-    const validas = lista.filter(r => numero(r.prom) != null);
-    if (validas.length < 4) return 'Faltan sesiones';
-
-    const mitad = Math.floor(validas.length / 2);
-    const cambio =
-      promedioPonderado(validas.slice(-mitad)) -
-      promedioPonderado(validas.slice(0, mitad));
-
-    if (Math.abs(cambio) < 15) return 'Se mantiene';
-
-    return cambio < 0
-      ? `Mejora: ${-cambio} ms más rápido`
-      : `Baja: ${cambio} ms más lento`;
+    const v = lista.map(r => numero(r.prom)).filter(x => x != null);
+    if (v.length < 6) return 'Faltan series';
+    const mitad = Math.floor(v.length / 2);
+    const cambio = mediana(v.slice(-mitad)) - mediana(v.slice(0, mitad));
+    if (Math.abs(cambio) < 15) return '● Estable';
+    return cambio < 0 ? '▲ Mejora' : '▼ Más lento';
   }
+
+  const semaforo = p =>
+    p == null ? { fondo: C.puro, texto: '—' }
+      : p >= 0.8 ? { fondo: C.verde, texto: 'Bien' }
+        : p >= 0.6 ? { fondo: C.amarillo, texto: 'Medio' }
+          : { fondo: C.rosado, texto: 'Reforzar' };
+
+  // Meta guardada por atleta con "Guardar ajustes".
+  const metaDe = nombre => numero(ajustes[clave(nombre)]?.meta) || null;
 
   // Un grupo por atleta y tipo de serie, para no mezclar lo que no se compara.
   function agrupar(registros) {
     const grupos = new Map();
-
     for (const r of registros) {
-      const nombre = r.nombre || 'Sin nombre';
-      const tipo = tipoSerie(r);
-      const llave = clave(nombre) + '|' + tipo;
-
-      if (!grupos.has(llave)) grupos.set(llave, { nombre, tipo, lista: [] });
+      const llave = clave(nombreDe(r)) + '|' + tipoSerie(r);
+      if (!grupos.has(llave)) {
+        grupos.set(llave, { nombre: nombreDe(r), tipo: tipoSerie(r), lista: [] });
+      }
       grupos.get(llave).lista.push(r);
     }
-
     return [...grupos.values()].sort(
-      (a, b) =>
-        a.nombre.localeCompare(b.nombre, 'es') ||
-        a.tipo.localeCompare(b.tipo)
+      (a, b) => a.tipo.localeCompare(b.tipo) * -1 || a.nombre.localeCompare(b.nombre, 'es')
     );
   }
 
-  function hojaResumen(libro, registros, grupos) {
-    const hoja = libro.addWorksheet('Resumen');
-    paraImprimir(hoja);
+  function conclusiones(grupos) {
+    const frases = [];
+    for (const g of grupos) {
+      const p = porcentaje(g.lista);
+      const tipo = g.tipo.toLowerCase();
+      if (g.lista.length >= 3 && p != null && p < 0.6) {
+        frases.push(`${g.nombre} acierta el ${Math.round(p * 100)}% en series ${tipo}: trabajar control antes que velocidad.`);
+      }
+      const meta = metaDe(g.nombre);
+      const ultimo = numero(g.lista[g.lista.length - 1].prom);
+      if (meta && ultimo != null) {
+        frases.push(ultimo <= meta
+          ? `${g.nombre} alcanzó su meta de ${meta} ms en la última serie ${tipo}.`
+          : `${g.nombre} está a ${ultimo - meta} ms de su meta en la última serie ${tipo}.`);
+      }
+      if (g.tipo === 'Con amagues' && g.lista.length >= 3) {
+        const sin = grupos.find(x => x.tipo === 'Sin amagues' && clave(x.nombre) === clave(g.nombre));
+        if (sin && sin.lista.length >= 3 && porcentaje(sin.lista) - p >= 0.1) {
+          frases.push(`${g.nombre} acierta menos cuando hay amagues.`);
+        }
+      }
+    }
+    return frases.length
+      ? frases.slice(0, 5)
+      : ['Aún faltan series para sacar conclusiones.'];
+  }
 
-    [24, 16, 11, 13, 13, 15, 17, 17].forEach((ancho, i) => {
-      hoja.getColumn(i + 1).width = ancho;
-    });
+  // ---------- Celdas ----------
 
-    titular(hoja, 'REACCIÓN KUMITE · INFORME');
-    escribir(hoja, 'A3:H3', 'Generado: ' + new Date().toLocaleString('es-CO'), {
-      font: { color: { argb: 'FF6B7280' } }
-    });
+  const borde = { style: 'thin', color: { argb: 'FFC9CED8' } };
+  const bordes = { top: borde, left: borde, bottom: borde, right: borde };
+  const relleno = color => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: color } });
 
-    const errores = registros.reduce(
-      (suma, r) => suma + (numero(r.errores) || 0), 0
-    );
+  function escribir(hoja, rango, valor, estilo = {}) {
+    if (rango.includes(':')) hoja.mergeCells(rango);
+    const celda = hoja.getCell(rango.split(':')[0]);
+    celda.value = valor;
+    celda.font = {
+      name: 'Arial', size: estilo.tam || 11, bold: !!estilo.negrita,
+      color: { argb: estilo.color || C.texto }
+    };
+    celda.alignment = { vertical: 'middle', horizontal: estilo.lado || 'center', wrapText: true };
+    if (estilo.fondo) celda.fill = relleno(estilo.fondo);
+    if (estilo.formato) celda.numFmt = estilo.formato;
+    if (estilo.borde) celda.border = estilo.borde;
+  }
 
-    const tarjetas = [
-      ['A', 'B', 'Sesiones', registros.length, '0'],
-      ['C', 'D', 'Respuestas correctas', porcentaje(registros), '0%'],
-      ['E', 'F', 'Mejor tiempo', mejorTiempo(registros), '0 "ms"'],
-      ['G', 'H', 'Errores', errores, '0']
-    ];
+  function paraImprimir(hoja) {
+    hoja.pageSetup = {
+      paperSize: 1, orientation: 'landscape', fitToPage: true,
+      fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+      margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 }
+    };
+  }
 
-    for (const [de, a, etiqueta, valor, formato] of tarjetas) {
-      escribir(hoja, `${de}5:${a}5`, etiqueta, {
-        font: { bold: true, color: { argb: colores.dorado } },
-        fill: colores.fondo
+  // Franja roja, dorada y azul de la página.
+  function franja(hoja, fila) {
+    escribir(hoja, `A${fila}:D${fila}`, '', { fondo: C.rojo });
+    escribir(hoja, `E${fila}:H${fila}`, '', { fondo: C.azul });
+    hoja.getRow(fila).height = 5;
+  }
+
+  // Cuatro tarjetas de dos columnas cada una.
+  function tarjetas(hoja, fila, lista) {
+    [['A', 'B'], ['C', 'D'], ['E', 'F'], ['G', 'H']].forEach(([de, a], i) => {
+      const t = lista[i];
+      escribir(hoja, `${de}${fila}:${a}${fila}`, t.titulo, {
+        fondo: C.gris, borde: { top: { style: 'thick', color: { argb: C.dorado } } }
       });
-      escribir(hoja, `${de}6:${a}6`, valor ?? '—', {
-        font: { size: 24, bold: true, color: { argb: colores.azul } },
-        fill: colores.gris,
-        numFmt: formato
+      escribir(hoja, `${de}${fila + 1}:${a}${fila + 1}`, t.valor ?? '—', {
+        fondo: C.gris, tam: 24, negrita: true, color: C.azulTexto, formato: t.formato
       });
+      escribir(hoja, `${de}${fila + 2}:${a}${fila + 2}`, t.nota || '', {
+        fondo: C.gris, tam: 9, color: C.tenue
+      });
+    });
+    hoja.getRow(fila).height = 22;
+    hoja.getRow(fila + 1).height = 36;
+  }
+
+  function cabeceraTabla(hoja, fila, titulos) {
+    titulos.forEach(([rango, texto]) => {
+      escribir(hoja, rango.replace(/\d*(:|$)/g, fila + '$1'), texto, {
+        fondo: C.panel, color: C.puro, negrita: true, tam: 10
+      });
+    });
+    hoja.getRow(fila).height = 24;
+  }
+
+  // ---------- Gráficas ----------
+
+  function lienzo(titulo) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1760;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.fillStyle = '#1a1e25';
+    ctx.fillRect(0, 0, 880, 300);
+    ctx.fillStyle = '#f5f2eb';
+    ctx.font = 'bold 18px Arial';
+    ctx.fillText(titulo, 20, 30);
+    return { canvas, ctx };
+  }
+
+  function rotulo(ctx, texto, x, y, color = '#f5f2eb') {
+    ctx.fillStyle = color;
+    ctx.font = '14px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(texto, x, y);
+  }
+
+  function graficaTiempos(lista, meta) {
+    const { canvas, ctx } = lienzo(meta
+      ? 'Tiempo promedio por serie (ms) · línea dorada = meta'
+      : 'Tiempo promedio por serie (ms)');
+    const valores = lista.map(r => numero(r.prom));
+    const todos = [...valores.filter(v => v != null), ...(meta ? [meta] : [])];
+    const max = Math.max(...todos, 1);
+    const min = Math.min(...todos, max);
+    const rango = max - min || 100;
+    const x = i => 40 + 800 / lista.length * (i + 0.5);
+    const y = v => 240 - (v - min) / rango * 170;
+
+    if (meta) {
+      ctx.strokeStyle = '#d7b477';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(30, y(meta));
+      ctx.lineTo(850, y(meta));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      rotulo(ctx, `Meta ${meta}`, 820, y(meta) + 18, '#d7b477');
     }
 
-    hoja.getRow(5).height = 22;
-    hoja.getRow(6).height = 40;
+    ctx.strokeStyle = '#5b92ea';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    let abierta = false;
+    valores.forEach((v, i) => {
+      if (v == null) { abierta = false; return; }
+      abierta ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v));
+      abierta = true;
+    });
+    ctx.stroke();
 
-    escribir(hoja, 'A8:H8', 'Resumen por atleta', {
-      font: { size: 14, bold: true },
-      alignment: { horizontal: 'left' }
+    valores.forEach((v, i) => {
+      if (v != null) {
+        ctx.fillStyle = '#5b92ea';
+        ctx.beginPath();
+        ctx.arc(x(i), y(v), 5, 0, Math.PI * 2);
+        ctx.fill();
+        rotulo(ctx, v, x(i), y(v) - 12);
+      }
+      rotulo(ctx, fechaCorta(lista[i]), x(i), 282, '#aeb5c1');
     });
 
-    const titulos = [
-      'Atleta', 'Tipo de serie', 'Sesiones', '% correctas',
-      'Mejor (ms)', 'Promedio (ms)', 'Evolución'
-    ];
-    const columnas = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    return canvas.toDataURL('image/png');
+  }
 
-    titulos.forEach((texto, i) => {
-      const rango = i === 6 ? 'G9:H9' : columnas[i] + '9';
-      escribir(hoja, rango, texto, {
-        font: { bold: true, color: { argb: colores.blanco } },
-        fill: colores.fondo
-      });
+  function graficaAciertos(lista) {
+    const { canvas, ctx } = lienzo('Respuestas correctas por serie (%)');
+    const espacio = 800 / lista.length;
+    lista.forEach((r, i) => {
+      const p = porcentaje([r]);
+      const x = 40 + espacio * (i + 0.5);
+      if (p != null) {
+        const alto = p * 180;
+        const ancho = Math.min(60, espacio * 0.6);
+        ctx.fillStyle = p >= 0.8 ? '#42c98b' : p >= 0.6 ? '#f2bd50' : '#cf3639';
+        ctx.fillRect(x - ancho / 2, 255 - alto, ancho, alto);
+        rotulo(ctx, Math.round(p * 100) + '%', x, 247 - alto);
+      }
+      rotulo(ctx, fechaCorta(r), x, 282, '#aeb5c1');
     });
+    return canvas.toDataURL('image/png');
+  }
 
-    hoja.getRow(9).height = 26;
+  function insertar(libro, hoja, imagen, fila) {
+    const id = libro.addImage({ base64: imagen, extension: 'png' });
+    hoja.addImage(id, { tl: { col: 0, row: fila }, ext: { width: 880, height: 300 } });
+  }
+
+  // ---------- Hojas ----------
+
+  function hojaResumen(libro, registros, grupos) {
+    const hoja = libro.addWorksheet('Resumen', { views: [{ showGridLines: false }] });
+    paraImprimir(hoja);
+    hoja.pageSetup.fitToHeight = 1;
+    [22, 12, 12, 12, 12, 12, 16, 16].forEach((a, i) => { hoja.getColumn(i + 1).width = a; });
+
+    const desde = fechaRegistro(registros[0]);
+    const hasta = fechaRegistro(registros[registros.length - 1]);
+    const periodo = desde && hasta
+      ? `Informe del ${desde.toLocaleDateString('es-CO')} al ${hasta.toLocaleDateString('es-CO')}`
+      : 'Informe de entrenamiento';
+
+    escribir(hoja, 'A1:H1', 'ENTRENAMIENTO DE KARATE', {
+      fondo: C.negro, color: C.dorado, negrita: true, tam: 10, lado: 'left'
+    });
+    escribir(hoja, 'A2:H2', 'REACCIÓN KUMITE', {
+      fondo: C.negro, color: C.blanco, negrita: true, tam: 28, lado: 'left'
+    });
+    escribir(hoja, 'A3:H3', periodo, { fondo: C.negro, color: C.claro, lado: 'left' });
+    hoja.getRow(1).height = 22;
+    hoja.getRow(2).height = 42;
+    hoja.getRow(3).height = 22;
+    franja(hoja, 4);
+
+    const atletas = new Set(registros.map(r => clave(nombreDe(r)))).size;
+    tarjetas(hoja, 6, [
+      { titulo: 'Atletas', valor: atletas },
+      { titulo: 'Series', valor: registros.length },
+      { titulo: 'Respuestas correctas', valor: porcentaje(registros), formato: '0%' },
+      { titulo: 'Mejor tiempo', valor: mejorTiempo(registros), formato: '0 "ms"' }
+    ]);
 
     let fila = 10;
+    for (const tipo of ['Sin amagues', 'Con amagues']) {
+      const deTipo = grupos.filter(g => g.tipo === tipo);
+      if (!deTipo.length) continue;
 
-    for (const g of grupos) {
-      const valores = [
-        g.nombre, g.tipo, g.lista.length, porcentaje(g.lista),
-        mejorTiempo(g.lista), promedioPonderado(g.lista), tendencia(g.lista)
-      ];
-
-      valores.forEach((valor, i) => {
-        const rango = i === 6 ? `G${fila}:H${fila}` : columnas[i] + fila;
-        escribir(hoja, rango, valor ?? '—', {
-          border: bordes,
-          numFmt: i === 3 ? '0%' : undefined
-        });
+      escribir(hoja, `A${fila}:H${fila}`, `Comparativo · series ${tipo.toLowerCase()}`, {
+        tam: 13, negrita: true, lado: 'left'
       });
+      hoja.getRow(fila).height = 24;
+      fila++;
+      cabeceraTabla(hoja, fila, [
+        ['A', 'Atleta'], ['B', 'Series'], ['C:D', '% correctas'], ['E', 'Mejor'],
+        ['F', 'Promedio'], ['G:H', 'Evolución']
+      ]);
+      fila++;
 
-      hoja.getRow(fila).height = 30;
+      for (const g of deTipo) {
+        const p = porcentaje(g.lista);
+        const s = semaforo(p);
+        const base = { borde: bordes };
+        escribir(hoja, `A${fila}`, g.nombre, base);
+        escribir(hoja, `B${fila}`, g.lista.length, base);
+        escribir(hoja, `C${fila}:D${fila}`,
+          p == null ? '—' : `${Math.round(p * 100)}% · ${s.texto}`,
+          { borde: bordes, fondo: s.fondo, negrita: true });
+        escribir(hoja, `E${fila}`, mejorTiempo(g.lista) ?? '—', { borde: bordes, formato: '0 "ms"' });
+        escribir(hoja, `F${fila}`, promedioPonderado(g.lista) ?? '—', { borde: bordes, formato: '0 "ms"' });
+        escribir(hoja, `G${fila}:H${fila}`, tendencia(g.lista), base);
+        hoja.getRow(fila).height = 22;
+        fila++;
+      }
       fila++;
     }
 
-    escribir(
-      hoja,
-      `A${fila + 1}:H${fila + 2}`,
-      'El promedio da el mismo peso a cada toque. La evolución compara la primera mitad de las sesiones con la segunda y necesita al menos 4.',
-      { font: { size: 9, color: { argb: 'FF6B7280' } } }
-    );
+    const oscuro = { fondo: C.negro, lado: 'left' };
+    escribir(hoja, `A${fila}:H${fila}`, 'PARA EL PRÓXIMO ENTRENAMIENTO', {
+      ...oscuro, color: C.dorado, negrita: true
+    });
+    hoja.getRow(fila).height = 24;
+    for (const frase of conclusiones(grupos)) {
+      fila++;
+      escribir(hoja, `A${fila}:H${fila}`, frase, { ...oscuro, color: C.blanco });
+      hoja.getRow(fila).height = 22;
+    }
+
+    escribir(hoja, `A${fila + 2}:H${fila + 3}`,
+      'Verde: 80% o más · Amarillo: 60 a 79% · Rojo: menos de 60%. La evolución necesita al menos 6 series del mismo tipo.',
+      { tam: 9, color: C.tenue });
+    hoja.getRow(fila + 2).height = 18;
+    hoja.getRow(fila + 3).height = 18;
   }
 
-  function hojaGraficas(libro, grupos) {
-    const conDatos = grupos.filter(g => g.lista.length >= 2);
-    if (!conDatos.length) return;
+  function hojasFicha(libro, grupos) {
+    const usados = new Set(['resumen', 'historial']);
 
-    const hoja = libro.addWorksheet('Gráficas');
-    paraImprimir(hoja);
+    for (const g of grupos) {
+      const base = `${g.nombre} ${g.tipo === 'Con amagues' ? 'con am.' : 'sin am.'}`
+        .replace(/[\[\]:*?\/\\']/g, ' ').slice(-31);
+      let titulo = base;
+      for (let n = 2; usados.has(titulo.toLowerCase()); n++) titulo = `${n} ${base}`.slice(0, 31);
+      usados.add(titulo.toLowerCase());
 
-    for (let i = 1; i <= 8; i++) hoja.getColumn(i).width = 14;
+      const hoja = libro.addWorksheet(titulo, { views: [{ showGridLines: false }] });
+      paraImprimir(hoja);
+      hoja.pageSetup.fitToHeight = 1;
+      for (let i = 1; i <= 8; i++) hoja.getColumn(i).width = 15;
 
-    let fila = 0;
+      const lista = g.lista;
+      const ultima = lista[lista.length - 1];
+      const previa = lista[lista.length - 2];
+      const meta = metaDe(g.nombre);
+      const prom = numero(ultima.prom);
+      const antes = previa ? numero(previa.prom) : null;
+      const p = porcentaje([ultima]);
 
-    conDatos.forEach((g, indice) => {
-      const recientes = g.lista.slice(-12);
-      const etiquetas = recientes.map(fechaCorta);
-
-      escribir(hoja, `A${fila + 1}:H${fila + 1}`, `${g.nombre} · ${g.tipo}`, {
-        font: { size: 14, bold: true, color: { argb: colores.blanco } },
-        fill: colores.fondo
+      escribir(hoja, 'A1:H1', g.nombre, {
+        fondo: C.negro, color: C.blanco, negrita: true, tam: 22, lado: 'left'
       });
+      escribir(hoja, 'A2:H2', `Series ${g.tipo.toLowerCase()} · ${lista.length} ${lista.length === 1 ? 'serie' : 'series'}`, {
+        fondo: C.negro, color: C.claro, lado: 'left'
+      });
+      hoja.getRow(1).height = 36;
+      franja(hoja, 3);
 
-      insertarGrafica(libro, hoja, crearGrafica(
-        'Tiempos de reacción (ms)',
-        [
-          { nombre: 'Promedio', color: '#3674dc', valores: recientes.map(r => numero(r.prom)) },
-          { nombre: 'Mejor', color: '#d7b477', valores: recientes.map(r => numero(r.mejor)) }
-        ],
-        etiquetas
-      ), fila + 2);
+      let cambio = 'Sin serie anterior';
+      if (prom != null && antes != null) {
+        cambio = prom === antes ? 'Igual que la anterior'
+          : prom < antes ? `▲ ${antes - prom} ms más rápido` : `▼ ${prom - antes} ms más lento`;
+      }
 
-      insertarGrafica(libro, hoja, crearGrafica(
-        'Errores por sesión',
-        [{ nombre: 'Errores', color: '#cf3639', valores: recientes.map(r => numero(r.errores) || 0) }],
-        etiquetas,
-        true
-      ), fila + 17);
+      tarjetas(hoja, 5, [
+        { titulo: 'Récord personal', valor: mejorTiempo(lista), formato: '0 "ms"' },
+        { titulo: 'Última serie', valor: prom, formato: '0 "ms"', nota: cambio },
+        {
+          titulo: 'Última: correctas', valor: p, formato: '0%',
+          nota: previa && porcentaje([previa]) != null
+            ? `Antes: ${Math.round(porcentaje([previa]) * 100)}%` : ''
+        },
+        meta
+          ? {
+              titulo: `Meta: ${meta} ms`,
+              valor: prom == null ? '—' : prom <= meta ? 'Lograda' : `Faltan ${prom - meta}`,
+              nota: 'Según la última serie'
+            }
+          : { titulo: 'Meta', valor: '—', nota: 'Sin meta guardada en este equipo' }
+      ]);
 
-      fila += 32;
-
-      // Cada atleta empieza en una página nueva.
-      if (indice < conDatos.length - 1) hoja.getRow(fila).addPageBreak();
-    });
+      const recientes = lista.slice(-10);
+      insertar(libro, hoja, graficaTiempos(recientes, meta), 8);
+      insertar(libro, hoja, graficaAciertos(recientes), 25);
+    }
   }
 
   function hojaHistorial(libro, registros) {
@@ -479,50 +445,69 @@
     hoja.pageSetup.printTitlesRow = '1:1';
 
     hoja.columns = [
-      { header: 'Sesión', key: 'sesion', width: 9 },
-      { header: 'Fecha', key: 'fecha', width: 25 },
+      { header: 'Fecha', key: 'fecha', width: 16 },
       { header: 'Atleta', key: 'nombre', width: 24 },
-      { header: 'Tipo de serie', key: 'tipo', width: 16 },
-      { header: 'Intentos', key: 'intentos', width: 11 },
-      { header: 'Correctas', key: 'bien', width: 12 },
-      { header: '% correctas', key: 'porc', width: 14 },
+      { header: 'Tipo', key: 'tipo', width: 16 },
+      { header: 'Correctas', key: 'bien', width: 13 },
+      { header: '%', key: 'porc', width: 9 },
       { header: 'Errores', key: 'errores', width: 10 },
-      { header: 'Promedio (ms)', key: 'prom', width: 16 },
-      { header: 'Mejor (ms)', key: 'mejor', width: 13 },
+      { header: 'Promedio', key: 'prom', width: 13 },
+      { header: 'Mejor', key: 'mejor', width: 13 },
       { header: 'Amagues (%)', key: 'pct', width: 14 },
-      { header: 'Límite (ms)', key: 'limite', width: 13 }
+      { header: 'Límite', key: 'limite', width: 12 }
     ];
 
-    encabezado(hoja.getRow(1));
+    hoja.getRow(1).height = 28;
+    hoja.getRow(1).eachCell(celda => {
+      celda.font = { name: 'Arial', bold: true, color: { argb: C.puro } };
+      celda.fill = relleno(C.negro);
+      celda.alignment = { vertical: 'middle', horizontal: 'center' };
+      celda.border = { bottom: { style: 'thick', color: { argb: C.dorado } } };
+    });
 
-    registros.forEach((r, i) => {
+    // Récord de cada atleta en cada tipo de serie.
+    const records = new Map(
+      agrupar(registros).map(g => [clave(g.nombre) + '|' + g.tipo, mejorTiempo(g.lista)])
+    );
+
+    [...registros].reverse().forEach((r, i) => {
+      const p = porcentaje([r]);
+      const mejor = numero(r.mejor);
       const fila = hoja.addRow({
-        sesion: i + 1,
-        fecha: r.fecha || '',
-        nombre: r.nombre || 'Sin nombre',
+        fecha: fechaCorta(r, true),
+        nombre: nombreDe(r),
         tipo: tipoSerie(r),
-        intentos: numero(r.intentos),
-        bien: correctas(r),
-        porc: porcentaje([r]),
+        bien: correctas(r) == null ? null : `${correctas(r)} / ${r.intentos}`,
+        porc: p,
         errores: numero(r.errores),
         prom: numero(r.prom),
-        mejor: numero(r.mejor),
+        mejor: mejor,
         pct: numero(r.pct),
         limite: numero(r.limite)
       });
 
       fila.eachCell({ includeEmpty: true }, celda => {
         celda.font = { name: 'Arial', size: 11 };
-        celda.alignment = { horizontal: 'center' };
+        celda.alignment = { vertical: 'middle', horizontal: 'center' };
         celda.border = bordes;
-        if (i % 2 === 0) celda.fill = relleno(colores.gris);
+        if (i % 2 === 0) celda.fill = relleno(C.suave);
       });
+      fila.height = 20;
 
       fila.getCell('porc').numFmt = '0%';
+      if (p != null) {
+        fila.getCell('porc').fill = relleno(semaforo(p).fondo);
+        fila.getCell('porc').font = { name: 'Arial', bold: true };
+      }
+      fila.getCell('prom').numFmt = '0 "ms"';
+      fila.getCell('limite').numFmt = '0 "ms"';
+      fila.getCell('mejor').numFmt =
+        mejor != null && mejor === records.get(clave(nombreDe(r)) + '|' + tipoSerie(r))
+          ? '0 "ms ★"' : '0 "ms"';
     });
 
     hoja.views = [{ state: 'frozen', ySplit: 1 }];
-    hoja.autoFilter = 'A1:L' + hoja.rowCount;
+    hoja.autoFilter = 'A1:J' + hoja.rowCount;
   }
 
   async function exportarExcel() {
@@ -535,8 +520,7 @@
     const registros = registrosFiltrados()
       .slice()
       .sort((a, b) =>
-        (fechaRegistro(a)?.getTime() || 0) -
-        (fechaRegistro(b)?.getTime() || 0)
+        (fechaRegistro(a)?.getTime() || 0) - (fechaRegistro(b)?.getTime() || 0)
       );
 
     if (!registros.length) {
@@ -549,36 +533,29 @@
 
     try {
       const libro = new ExcelJS.Workbook();
-
       libro.creator = 'Reacción Kumite';
       libro.created = new Date();
 
       const grupos = agrupar(registros);
-
       hojaResumen(libro, registros, grupos);
-      hojaGraficas(libro, grupos);
+      hojasFicha(libro, grupos);
       hojaHistorial(libro, registros);
 
       const buffer = await libro.xlsx.writeBuffer();
-
-      const archivo = new Blob([buffer], {
+      const url = URL.createObjectURL(new Blob([buffer], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-
-      const url = URL.createObjectURL(archivo);
+      }));
       const enlace = document.createElement('a');
 
       // Fecha del equipo, no la hora universal.
       const hoy = new Date();
-      const fecha = `${hoy.getFullYear()}-${dos(hoy.getMonth() + 1)}-${dos(hoy.getDate())}`;
-
       enlace.href = url;
-      enlace.download = 'Reaccion_Kumite_' + fecha + '.xlsx';
+      enlace.download =
+        `Reaccion_Kumite_${hoy.getFullYear()}-${dos(hoy.getMonth() + 1)}-${dos(hoy.getDate())}.xlsx`;
 
       document.body.appendChild(enlace);
       enlace.click();
       enlace.remove();
-
       setTimeout(() => URL.revokeObjectURL(url), 2000);
 
     } catch (error) {
