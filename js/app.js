@@ -1320,7 +1320,7 @@ $('csv').onclick = () => {
   enlace.href = url;
 
   enlace.download =
-    'reaccion_kumite.csv';
+    'reaction_kumite.csv';
 
   document.body.appendChild(enlace);
 
