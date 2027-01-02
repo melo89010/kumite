@@ -7,7 +7,7 @@
   const URL_BASE = 'https://gsvcszkxvmpfqjubwroo.supabase.co';
   // Clave pública: la protegen las reglas RLS de la tabla.
   const CLAVE = 'sb_publishable_OdWHgumEDJSv4_YUFEyS4g_eL2gswUM';
-  const CAMPOS = ['ts', 'fecha', 'nombre', 'prom', 'mejor', 'errores', 'aciertos', 'intentos', 'pct', 'limite'];
+  const CAMPOS = ['ts', 'fecha', 'nombre', 'prom', 'mejor', 'errores', 'aciertos', 'intentos', 'pct', 'limite', 'falsos', 'lentos', 'caidas'];
 
   const panel = document.createElement('section');
   panel.className = 'panel';
