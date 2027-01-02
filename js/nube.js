@@ -12,7 +12,7 @@
   const panel = document.createElement('section');
   panel.className = 'panel';
   panel.innerHTML = `
-    <div class="etiqueta">Cuenta del entrenador</div>
+    <div class="etiqueta titulo-logo"><img src="img/logo.svg" alt="" width="21" height="24">Cuenta del entrenador</div>
     <form id="formCuenta">
       <div class="comp-nombres">
         <div class="campo">

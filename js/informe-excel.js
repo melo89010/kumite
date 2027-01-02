@@ -387,6 +387,33 @@
     hoja.addImage(id, { tl: { col: 0, row: fila }, ext: { width: ANCHO, height: ALTO } });
   }
 
+  // Logo dibujado en el navegador: no depende de cargar ningún archivo.
+  function insertarLogo(libro, hoja) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 352;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.translate(-12, 0);
+
+    const figura = (color, puntos) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      puntos.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.fill();
+    };
+    figura('#cf3639', [[104, 12], [38, 112], [88, 108], [70, 152], [100, 100], [104, 88]]);
+    figura('#3674dc', [[96, 188], [162, 88], [112, 92], [130, 48], [100, 100], [96, 112]]);
+    ctx.fillStyle = '#d7b477';
+    ctx.beginPath();
+    ctx.arc(100, 100, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    const id = libro.addImage({ base64: canvas.toDataURL('image/png'), extension: 'png' });
+    hoja.addImage(id, { tl: { col: 7.15, row: 0.15 }, ext: { width: 84, height: 95 } });
+  }
+
   // ---------- Hojas ----------
 
   function hojaResumen(libro, registros, grupos) {
@@ -412,6 +439,7 @@
     hoja.getRow(2).height = 42;
     hoja.getRow(3).height = 22;
     franja(hoja, 4);
+    insertarLogo(libro, hoja);
 
     const atletas = new Set(registros.map(r => clave(nombreDe(r)))).size;
     tarjetas(hoja, 6, [

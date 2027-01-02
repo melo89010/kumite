@@ -785,3 +785,30 @@ tbody tr:hover {
   }
 
 }
+
+/* =========================
+   LOGO
+========================= */
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.marca img {
+  flex: none;
+}
+
+.titulo-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .marca img {
+    width: 40px;
+    height: 45px;
+  }
+}
