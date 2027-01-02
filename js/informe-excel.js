@@ -108,6 +108,21 @@
     );
   }
 
+  const TIPOS_ERROR = [
+    ['falsos', 'Salida en falso', 'esperar la señal antes de moverse'],
+    ['lentos', 'Muy lento', 'trabajar la velocidad de salida (y revisar que el sensor detecte bien)'],
+    ['caidas', 'Cayó en amague', 'trabajar la lectura del amague']
+  ];
+
+  // Solo cuentan las series que guardaron el tipo de error.
+  function detalleErrores(lista) {
+    const con = lista.filter(r => numero(r.falsos) != null);
+    const cuentas = TIPOS_ERROR.map(([campo]) =>
+      con.reduce((suma, r) => suma + (numero(r[campo]) || 0), 0)
+    );
+    return { series: con.length, cuentas, total: cuentas.reduce((a, b) => a + b, 0) };
+  }
+
   function conclusiones(grupos) {
     const frases = [];
     for (const g of grupos) {
@@ -115,6 +130,12 @@
       const tipo = g.tipo.toLowerCase();
       if (g.lista.length >= 3 && p != null && p < 0.6) {
         frases.push(`${g.nombre} acierta el ${Math.round(p * 100)}% en series ${tipo}: trabajar control antes que velocidad.`);
+      }
+      const d = detalleErrores(g.lista);
+      const mayor = Math.max(...d.cuentas);
+      if (d.series >= 3 && mayor >= 3 && mayor / d.total >= 0.5) {
+        const [, etiqueta, consejo] = TIPOS_ERROR[d.cuentas.indexOf(mayor)];
+        frases.push(`${g.nombre}: su error más común en series ${tipo} es "${etiqueta}" (${mayor} de ${d.total}). Conviene ${consejo}.`);
       }
       const meta = metaDe(g.nombre);
       const ultimo = numero(g.lista[g.lista.length - 1].prom);
@@ -131,7 +152,7 @@
       }
     }
     return frases.length
-      ? frases.slice(0, 5)
+      ? frases.slice(0, 8)
       : ['Aún faltan series para sacar conclusiones.'];
   }
 
@@ -442,7 +463,7 @@
     for (const frase of conclusiones(grupos)) {
       fila++;
       escribir(hoja, `A${fila}:H${fila}`, frase, { ...oscuro, color: C.blanco });
-      hoja.getRow(fila).height = 22;
+      hoja.getRow(fila).height = frase.length > 100 ? 32 : 22;
     }
 
     escribir(hoja, `A${fila + 2}:H${fila + 3}`,
@@ -507,10 +528,22 @@
           : { titulo: 'Meta', valor: '—', nota: 'Sin meta guardada en este equipo' }
       ]);
 
+      // Reparto de los errores por tipo
+      const d = detalleErrores(lista);
+      escribir(hoja, 'A9:B9', d.series
+        ? `Errores (${d.series} ${d.series === 1 ? 'serie' : 'series'} con detalle)`
+        : 'Errores: sin detalle todavía', { fondo: C.negro, color: C.dorado, negrita: true, tam: 10 });
+      [['C9:D9'], ['E9:F9'], ['G9:H9']].forEach(([rango], i) => {
+        escribir(hoja, rango,
+          d.series ? `${TIPOS_ERROR[i][1]}: ${d.cuentas[i]}` : `${TIPOS_ERROR[i][1]}: —`,
+          { fondo: C.gris, negrita: true, borde: bordes });
+      });
+      hoja.getRow(9).height = 30;
+
       const recientes = lista.slice(-10);
       const primera = lista.length - recientes.length + 1;
-      insertar(libro, hoja, graficaTiempos(recientes, meta, primera), 8);
-      insertar(libro, hoja, graficaAciertos(recientes, primera), 23);
+      insertar(libro, hoja, graficaTiempos(recientes, meta, primera), 10);
+      insertar(libro, hoja, graficaAciertos(recientes, primera), 25);
     }
   }
 
@@ -526,6 +559,9 @@
       { header: 'Correctas', key: 'bien', width: 13 },
       { header: '%', key: 'porc', width: 9 },
       { header: 'Errores', key: 'errores', width: 10 },
+      { header: 'Salida en falso', key: 'falsos', width: 16 },
+      { header: 'Muy lento', key: 'lentos', width: 12 },
+      { header: 'Cayó en amague', key: 'caidas', width: 17 },
       { header: 'Promedio', key: 'prom', width: 13 },
       { header: 'Mejor', key: 'mejor', width: 13 },
       { header: 'Amagues (%)', key: 'pct', width: 14 },
@@ -555,6 +591,9 @@
         bien: correctas(r) == null ? null : `${correctas(r)} / ${r.intentos}`,
         porc: p,
         errores: numero(r.errores),
+        falsos: numero(r.falsos),
+        lentos: numero(r.lentos),
+        caidas: numero(r.caidas),
         prom: numero(r.prom),
         mejor: mejor,
         pct: numero(r.pct),
@@ -582,7 +621,7 @@
     });
 
     hoja.views = [{ state: 'frozen', ySplit: 1 }];
-    hoja.autoFilter = 'A1:J' + hoja.rowCount;
+    hoja.autoFilter = 'A1:M' + hoja.rowCount;
   }
 
   async function exportarExcel() {
