@@ -17,6 +17,8 @@ let generacion = 0;
 
 let tiempos = [];
 let errores = 0;
+// Detalle de los errores de la serie en curso
+let fallos = { FALSO: 0, LENTO: 0, CAYO: 0 };
 let hechos = 0;
 
 let historial = [];
@@ -660,6 +662,10 @@ function terminar() {
 
   mostrarResumen();
 
+  $('resFalsos').textContent = fallos.FALSO;
+  $('resLentos').textContent = fallos.LENTO;
+  $('resCaidas').textContent = fallos.CAYO;
+
   // Las sesiones demo no se guardan.
 
   if (!demo) {
@@ -678,6 +684,10 @@ function terminar() {
           : null,
 
       errores: errores,
+
+      falsos: fallos.FALSO,
+      lentos: fallos.LENTO,
+      caidas: fallos.CAYO,
 
       ts: Date.now(),
 
@@ -831,6 +841,7 @@ function recibir(linea) {
     ['FALSO', 'LENTO', 'CAYO'].includes(tipo)
   ) {
     errores++;
+    fallos[tipo]++;
   }
 
   estado(textos[tipo]);
@@ -1071,6 +1082,7 @@ $('iniciar').onclick = () => {
   tiempos = [];
   errores = 0;
   hechos = 0;
+  fallos = { FALSO: 0, LENTO: 0, CAYO: 0 };
 
   activa = true;
 
