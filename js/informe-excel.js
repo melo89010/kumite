@@ -431,7 +431,7 @@
     escribir(hoja, 'A1:H1', 'ENTRENAMIENTO DE KARATE', {
       fondo: C.negro, color: C.dorado, negrita: true, tam: 10, lado: 'left'
     });
-    escribir(hoja, 'A2:H2', 'REACCIÓN KUMITE', {
+    escribir(hoja, 'A2:H2', 'REACTION KUMITE', {
       fondo: C.negro, color: C.blanco, negrita: true, tam: 28, lado: 'left'
     });
     escribir(hoja, 'A3:H3', periodo, { fondo: C.negro, color: C.claro, lado: 'left' });
@@ -675,7 +675,7 @@
 
     try {
       const libro = new ExcelJS.Workbook();
-      libro.creator = 'Reacción Kumite';
+      libro.creator = 'Reaction Kumite';
       libro.created = new Date();
 
       const grupos = agrupar(registros);
@@ -693,7 +693,7 @@
       const hoy = new Date();
       enlace.href = url;
       enlace.download =
-        `Reaccion_Kumite_${hoy.getFullYear()}-${dos(hoy.getMonth() + 1)}-${dos(hoy.getDate())}.xlsx`;
+        `Reaction_Kumite_${hoy.getFullYear()}-${dos(hoy.getMonth() + 1)}-${dos(hoy.getDate())}.xlsx`;
 
       document.body.appendChild(enlace);
       enlace.click();
